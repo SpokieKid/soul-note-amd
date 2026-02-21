@@ -1,7 +1,7 @@
 /**
  * [INPUT]: Depends on soul portrait data from /api/cards
  * [OUTPUT]: Exports SoulPortraitCard — the shareable 3:4 card component
- * [POS]: Core viral component — "AI 看到的你" card rendered as DOM for html-to-image
+ * [POS]: Core viral component — "小灵眼中的你" card rendered as DOM for html-to-image
  * [PROTOCOL]: Update this header on changes, then check CLAUDE.md
  */
 
@@ -28,7 +28,7 @@ export function SoulPortraitCard({ data }: SoulPortraitCardProps) {
       style={{
         width: 375,
         height: 500,
-        fontFamily: '"LXGW WenKai", "PingFang SC", sans-serif',
+        fontFamily: '"LXGW WenKai", "PingFang SC", "Hiragino Sans GB", sans-serif',
       }}
     >
       {/* Background gradient */}
@@ -54,7 +54,7 @@ export function SoulPortraitCard({ data }: SoulPortraitCardProps) {
         {/* Header */}
         <div className="text-center mb-8">
           <p className="text-sm text-[#B5AFA7] tracking-widest mb-2">
-            ✦ AI 看到的你 ✦
+            ✦ 小灵眼中的你 ✦
           </p>
           <p className="text-lg text-[#2A2520]">
             {data.nickname} 的灵魂切片

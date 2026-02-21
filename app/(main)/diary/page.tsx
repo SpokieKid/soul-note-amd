@@ -60,7 +60,7 @@ export default function DiaryListPage() {
           <div className="text-5xl mb-4">📝</div>
           <p className="text-ink-secondary mb-1">还没有日记</p>
           <p className="text-sm text-ink-tertiary">
-            写下第一篇，让 AI 开始认识你
+            写下第一篇，让小灵开始认识你
           </p>
           <Link
             href="/diary/new"

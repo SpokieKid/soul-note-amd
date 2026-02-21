@@ -1,39 +1,47 @@
 # 灵记 (LingJi) - AI 灵魂日记
-Next.js 15 + TypeScript + Tailwind CSS + Supabase (pgvector) + OpenRouter + Vercel
+Next.js 15 + TypeScript + Tailwind CSS + Supabase (pgvector) + OpenRouter + Vercel + SwiftUI (iOS)
 
 <directory>
 app/ - Next.js App Router (pages + API routes)
   (auth)/login/ - Email + password login/signup page
+  (auth)/activate/ - Invitation code entry (gate between signup and full access)
   (main)/ - Main app pages (bottom tabs mobile, sidebar desktop)
   (main)/page.tsx - Dashboard (dynamic: greeting, streak, recent diaries, weekly mood)
   (main)/diary/ - Diary list + /new (editor) + /[id] (detail/edit/delete)
-  (main)/chat/ - AI conversation with RAG + persona switching
+  (main)/chat/ - Conversation list (history) + /new (new chat) + /[id] (resume chat)
   (main)/checkin/ - Daily check-in (mood, gratitude, streak, calendar heatmap)
+  (main)/profile/ - User profile (account info, diary export, logout, account deletion)
   (main)/insights/ - Data insights (mood distribution, writing stats, activity heatmap)
   api/diary/ - Diary CRUD + auto-vectorization (route.ts + [id]/route.ts)
-  api/chat/ - Streaming AI chat with RAG pipeline
+  api/chat/ - Streaming AI chat with RAG pipeline + conversations CRUD
   api/checkin/ - Daily check-in (GET today+streak, POST create)
   api/insights/ - Aggregated stats (mood trends, word counts, activity)
   api/persona/ - AI persona CRUD (presets + custom)
+  api/profile/ - User profile (GET info, DELETE account) + /export (diary JSON download)
+  api/activate/ - Invitation code validation + profile activation
   api/cards/ - Soul portrait card data generation
   cards/ - Card generation + sharing page
 components/ - React components
   ui/ - 11 components: Button, Input, Textarea, Tag, Avatar, Badge, MoodSelector, DiaryCard, MessageBubble, PersonaCard, StatCard
+  chat/ - ChatView component (shared chat UI with streaming + personas)
   cards/ - Shareable card components (SoulPortraitCard)
 lib/ - Core business logic
   supabase/client.ts - Browser-side Supabase client factory
   supabase/server.ts - Server-side Supabase client factory
   supabase/types.ts - Database type definitions
-  supabase/schema.sql - Core database schema (tables + RLS + seed data)
+  supabase/schema.sql - Core database schema (tables + RLS + seed data + invitation codes)
   supabase/schema-vector.sql - pgvector setup (run AFTER enabling extension)
   openrouter.ts - OpenRouter API wrapper (chatCompletion + createEmbedding)
   embedding.ts - Vectorization pipeline (diary → pgvector)
   retrieval.ts - RAG retrieval (pgvector similarity search)
   card-generator.ts - html-to-image card generation + save to gallery
   share.ts - Xiaohongshu share flow (save + copy caption)
+  native-bridge.ts - JS bridge for iOS WKWebView (isNativeApp, haptic, share, auth sync)
 middleware.ts - Auth middleware (redirect unauthed → /login, authed → /)
+global.d.ts - TypeScript declarations for iOS WKWebView bridge (window.webkit)
 public/ - Static assets (PWA manifest, icons, service worker)
 llmsrc/ - Product documentation (product_req.md, product_design.md)
+ios/ - Native iOS app shell (SwiftUI + WKWebView, see ios/CLAUDE.md)
 </directory>
 
 <config>

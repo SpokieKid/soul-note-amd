@@ -13,6 +13,7 @@ export interface Database {
           id: string;
           nickname: string | null;
           avatar_url: string | null;
+          is_activated: boolean;
           is_premium: boolean;
           premium_until: string | null;
           created_at: string;
@@ -21,14 +22,39 @@ export interface Database {
           id: string;
           nickname?: string | null;
           avatar_url?: string | null;
+          is_activated?: boolean;
           is_premium?: boolean;
           premium_until?: string | null;
         };
         Update: {
           nickname?: string | null;
           avatar_url?: string | null;
+          is_activated?: boolean;
           is_premium?: boolean;
           premium_until?: string | null;
+        };
+      };
+      invitation_codes: {
+        Row: {
+          id: string;
+          code: string;
+          max_uses: number;
+          used_count: number;
+          is_active: boolean;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          code: string;
+          max_uses?: number;
+          used_count?: number;
+          is_active?: boolean;
+        };
+        Update: {
+          code?: string;
+          max_uses?: number;
+          used_count?: number;
+          is_active?: boolean;
         };
       };
       diary_entries: {
@@ -210,6 +236,13 @@ export interface Database {
           written_at: string;
           similarity: number;
         }[];
+      };
+      redeem_invitation_code: {
+        Args: {
+          p_code: string;
+          p_user_id: string;
+        };
+        Returns: boolean;
       };
     };
   };

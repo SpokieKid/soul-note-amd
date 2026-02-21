@@ -71,7 +71,7 @@ export function DiaryCard({ id, content, mood, writtenAt, wordCount, isEmbedded,
         )}
         {embedded != null && (
           embedded ? (
-            <span className="text-[10px] text-ink-tertiary">AI 已记住</span>
+            <span className="text-[10px] text-ink-tertiary">小灵已记住</span>
           ) : (
             <span
               role="button"
@@ -79,7 +79,7 @@ export function DiaryCard({ id, content, mood, writtenAt, wordCount, isEmbedded,
               onClick={handleRetry}
               className="text-[10px] text-peach hover:underline cursor-pointer"
             >
-              {retrying ? "记忆中..." : "AI 未记住 · 重试"}
+              {retrying ? "记忆中..." : "小灵未记住 · 重试"}
             </span>
           )
         )}

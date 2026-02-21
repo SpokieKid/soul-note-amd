@@ -86,7 +86,12 @@ export async function POST() {
   );
 
   try {
-    const portrait = JSON.parse(response as string);
+    // LLMs often wrap JSON in markdown code blocks — strip them
+    let raw = (response as string).trim();
+    const fenceMatch = raw.match(/```(?:json)?\s*([\s\S]*?)```/);
+    if (fenceMatch) raw = fenceMatch[1].trim();
+
+    const portrait = JSON.parse(raw);
     portrait.diaryCount = diaries.length;
     portrait.nickname = profile?.nickname || "ta";
 

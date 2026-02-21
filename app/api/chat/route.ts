@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
   }
 
   // 1. Get persona system prompt
-  let systemPrompt = "你是一个温暖友善的 AI 伙伴，基于用户的日记内容与用户对话。";
+  let systemPrompt = "你是小灵，用户的灵魂日记伙伴。基于用户写的日记内容，温暖友善地与用户对话。";
   let personaEmoji = "✨";
 
   if (personaId) {
@@ -151,6 +151,12 @@ export async function POST(request: NextRequest) {
               content: fullResponse,
               referenced_diary_ids: referencedDiaries.map((d) => d.id),
             });
+
+            // Bump conversation timestamp for proper list ordering
+            await supabase
+              .from("conversations")
+              .update({ updated_at: new Date().toISOString() })
+              .eq("id", convId);
           }
 
           controller.enqueue(

@@ -10,6 +10,7 @@ import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Textarea, MoodSelector, Button, MOODS } from "@/components/ui";
 import type { MoodKey } from "@/components/ui";
+import { notifyDiaryWritten, haptic } from "@/lib/native-bridge";
 
 export default function NewDiaryPage() {
   const [content, setContent] = useState("");
@@ -42,6 +43,8 @@ export default function NewDiaryPage() {
       });
 
       if (res.ok) {
+        notifyDiaryWritten(mood);
+        haptic("success");
         router.push("/diary");
         router.refresh();
       }

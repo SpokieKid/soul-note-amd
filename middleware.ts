@@ -1,13 +1,13 @@
 /**
  * [INPUT]: Depends on @supabase/ssr, next/server
- * [OUTPUT]: Auth middleware — redirects unauthenticated users to /login
+ * [OUTPUT]: Auth + activation middleware — gates unauthenticated and unactivated users
  * [POS]: Root middleware, runs before every matched route
  * [PROTOCOL]: Update this header on changes, then check CLAUDE.md
  */
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/login", "/share"];
+const PUBLIC_PATHS = ["/login", "/activate", "/share"];
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -51,6 +51,30 @@ export async function middleware(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = "/";
     return NextResponse.redirect(url);
+  }
+
+  // Activation gate: single profile query, branch on result
+  if (user && !pathname.startsWith("/login") && !pathname.startsWith("/share")) {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("is_activated")
+      .eq("id", user.id)
+      .single();
+
+    const activated = profile?.is_activated ?? false;
+    const onActivate = pathname.startsWith("/activate");
+
+    if (!activated && !onActivate) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/activate";
+      return NextResponse.redirect(url);
+    }
+
+    if (activated && onActivate) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/";
+      return NextResponse.redirect(url);
+    }
   }
 
   return response;

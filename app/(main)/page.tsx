@@ -1,7 +1,7 @@
 /**
- * [INPUT]: Depends on /api/diary, /api/checkin, components/ui (DiaryCard)
+ * [INPUT]: Depends on /api/diary, /api/checkin, /api/insights, components/ui (DiaryCard)
  * [OUTPUT]: Home dashboard page with real data
- * [POS]: Main landing page after auth — Bento Grid with quick actions, mood, and recent diaries
+ * [POS]: Main landing page after auth — action CTA + AI memory banner + stats + recent diaries
  * [PROTOCOL]: Update this header on changes, then check CLAUDE.md
  */
 "use client";
@@ -10,6 +10,8 @@ import { useState, useEffect, useCallback } from "react";
 import { DiaryCard, MOODS } from "@/components/ui";
 import type { MoodKey } from "@/components/ui";
 import Link from "next/link";
+import { isNativeApp, notifyAuthStateChanged } from "@/lib/native-bridge";
+import { createBrowserClient } from "@/lib/supabase/client";
 
 interface DiaryEntry {
   id: string;
@@ -26,6 +28,11 @@ interface CheckinInfo {
   recentCheckins: { mood: string; created_at: string }[];
 }
 
+interface InsightsData {
+  totalEntries: number;
+  totalWords: number;
+}
+
 function getGreeting(): string {
   const hour = new Date().getHours();
   if (hour < 6) return "夜深了";
@@ -37,23 +44,32 @@ function getGreeting(): string {
   return "夜深了";
 }
 
+function formatWordCount(count: number): string {
+  if (count >= 10000) return `${(count / 10000).toFixed(1)}万`;
+  return String(count);
+}
+
 export default function DashboardPage() {
   const [diaries, setDiaries] = useState<DiaryEntry[]>([]);
   const [checkin, setCheckin] = useState<CheckinInfo | null>(null);
+  const [insights, setInsights] = useState<InsightsData | null>(null);
   const [loading, setLoading] = useState(true);
 
   const fetchAll = useCallback(async () => {
     try {
-      const [diaryRes, checkinRes] = await Promise.all([
+      const [diaryRes, checkinRes, insightsRes] = await Promise.all([
         fetch("/api/diary?limit=3"),
         fetch("/api/checkin"),
+        fetch("/api/insights"),
       ]);
 
       const diaryJson = await diaryRes.json();
       const checkinJson = await checkinRes.json();
+      const insightsJson = await insightsRes.json();
 
       setDiaries(diaryJson.data || []);
       setCheckin(checkinJson);
+      setInsights(insightsJson);
     } catch {
       // Silently handle
     } finally {
@@ -63,12 +79,22 @@ export default function DashboardPage() {
 
   useEffect(() => {
     fetchAll();
+
+    if (isNativeApp()) {
+      createBrowserClient().auth.getSession().then(({ data: { session } }) => {
+        notifyAuthStateChanged(
+          session?.user?.id ?? null,
+          session?.access_token ?? null
+        );
+      });
+    }
   }, [fetchAll]);
 
   const streak = checkin?.currentStreak || 0;
   const hasCheckedInToday = !!checkin?.todayCheckin;
+  const totalEntries = insights?.totalEntries || 0;
+  const totalWords = insights?.totalWords || 0;
 
-  // Build weekly mood from recent checkins (last 7 days)
   const weekMoods = Array.from({ length: 7 }, (_, i) => {
     const date = new Date();
     date.setDate(date.getDate() - 6 + i);
@@ -87,7 +113,7 @@ export default function DashboardPage() {
   });
 
   return (
-    <div className="px-4 md:px-6 pt-[calc(var(--safe-area-top)+1rem)] md:pt-8">
+    <div className="px-4 md:px-6 pt-[calc(var(--safe-area-top)+1rem)] md:pt-8 pb-8">
       {/* Greeting */}
       <div className="mb-6">
         <h1
@@ -103,109 +129,126 @@ export default function DashboardPage() {
         </p>
       </div>
 
-      {/* Bento Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-        {/* Check-in Card */}
+      <div className="space-y-3">
+        {/* Record Mood CTA */}
         <Link
           href="/checkin"
-          className="col-span-2 bg-gradient-to-r from-[#FFE8E8] to-[#FFF3D6] rounded-[var(--radius-xl)] p-5 active:scale-[0.98] transition"
+          className={`block rounded-[var(--radius-xl)] active:scale-[0.98] transition ${
+            hasCheckedInToday
+              ? "bg-surface-raised shadow-[var(--shadow-sm)] p-4"
+              : "bg-gradient-to-r from-[#FFE8E8] to-[#FFF3D6] p-5"
+          }`}
         >
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-ink-secondary">
-                {hasCheckedInToday ? "今日已打卡" : "今日打卡"}
-              </p>
-              <p
-                className="text-lg font-bold mt-1"
-                style={{ fontFamily: "var(--font-display)" }}
-              >
-                {hasCheckedInToday ? "看看你的心情轨迹" : "记录你的心情"}
-              </p>
-            </div>
-            <div className="text-4xl">
-              {hasCheckedInToday ? "✅" : streak >= 7 ? "🔥" : "🌟"}
-            </div>
-          </div>
-        </Link>
-
-        {/* Write Diary */}
-        <Link
-          href="/diary/new"
-          className="bg-surface-raised rounded-[var(--radius-xl)] p-4 shadow-[var(--shadow-sm)] active:scale-[0.98] transition"
-        >
-          <div className="text-3xl mb-3">📝</div>
-          <p className="font-medium text-sm">写日记</p>
-          <p className="text-xs text-ink-tertiary mt-0.5">记录此刻</p>
-        </Link>
-
-        {/* Chat with AI */}
-        <Link
-          href="/chat"
-          className="bg-surface-raised rounded-[var(--radius-xl)] p-4 shadow-[var(--shadow-sm)] active:scale-[0.98] transition"
-        >
-          <div className="text-3xl mb-3">✨</div>
-          <p className="font-medium text-sm">找 AI 聊聊</p>
-          <p className="text-xs text-ink-tertiary mt-0.5">它懂你的故事</p>
-        </Link>
-
-        {/* Weekly Mood Bar */}
-        <div className="col-span-2 bg-surface-raised rounded-[var(--radius-xl)] p-4 shadow-[var(--shadow-sm)]">
-          <p className="text-sm text-ink-secondary mb-3">本周心情</p>
-          <div className="flex justify-between gap-1">
-            {weekMoods.map((item, i) => (
-              <div key={i} className="flex flex-col items-center gap-1.5">
-                <div
-                  className="w-8 h-8 rounded-full flex items-center justify-center text-sm"
-                  style={
-                    item.mood
-                      ? { backgroundColor: item.mood.color }
-                      : undefined
-                  }
-                >
-                  {item.mood ? (
-                    <span className="text-base">{item.mood.emoji}</span>
-                  ) : (
-                    <div
-                      className={`w-full h-full rounded-full ${
-                        item.isToday
-                          ? "bg-peach/20 border-2 border-dashed border-peach"
-                          : "bg-surface-sunken"
-                      }`}
-                    />
-                  )}
-                </div>
-                <span
-                  className={`text-[10px] ${
-                    item.isToday
-                      ? "text-peach font-bold"
-                      : "text-ink-tertiary"
-                  }`}
-                >
-                  {item.day}
-                </span>
+          {hasCheckedInToday ? (
+            <div className="flex items-center gap-3">
+              <span className="text-2xl">✅</span>
+              <div className="flex-1">
+                <p className="font-medium text-sm">今日已记录心情</p>
+                <p className="text-xs text-ink-tertiary mt-0.5">
+                  点击查看心情轨迹
+                </p>
               </div>
-            ))}
-          </div>
-        </div>
+              <span className="text-xs text-ink-tertiary">→</span>
+            </div>
+          ) : (
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs text-ink-secondary">每日一刻</p>
+                <p
+                  className="text-xl font-bold mt-1"
+                  style={{ fontFamily: "var(--font-display)" }}
+                >
+                  记录今天的心情
+                </p>
+                <p className="text-xs text-ink-secondary mt-1">
+                  选一个心情，写下感恩的事
+                </p>
+              </div>
+              <div className="text-4xl">{streak >= 7 ? "🔥" : "🌟"}</div>
+            </div>
+          )}
+        </Link>
 
-        {/* Soul Portrait Card */}
+        {/* AI Memory Banner */}
         <Link
-          href="/cards"
-          className="col-span-2 bg-gradient-to-r from-lavender/10 to-peach/10 rounded-[var(--radius-xl)] p-4 active:scale-[0.98] transition"
+          href="/chat/new"
+          className="block bg-gradient-to-r from-lavender/15 to-lavender/5 rounded-[var(--radius-xl)] p-4 active:scale-[0.98] transition border border-lavender/10"
         >
           <div className="flex items-center gap-3">
-            <div className="text-3xl">🪞</div>
-            <div>
-              <p className="font-medium text-sm">AI 看到的你</p>
+            <div className="w-10 h-10 bg-lavender/20 rounded-full flex items-center justify-center shrink-0">
+              <span className="text-xl">✨</span>
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="font-medium text-sm">
+                {totalEntries > 0
+                  ? `小灵已读完你的 ${totalEntries} 篇日记`
+                  : "小灵会记住你写的每一篇日记"}
+              </p>
               <p className="text-xs text-ink-tertiary mt-0.5">
-                生成你的灵魂画像
+                {totalEntries > 0
+                  ? "它记住了你的故事，随时可以聊聊"
+                  : "写下第一篇，开始你的灵记之旅"}
               </p>
             </div>
+            <span className="text-xs text-lavender shrink-0">聊一聊 →</span>
           </div>
         </Link>
 
+        {/* Stats Row */}
+        {totalEntries > 0 && (
+          <div className="grid grid-cols-3 gap-2">
+            <div className="bg-surface-raised rounded-[var(--radius-lg)] p-3 shadow-[var(--shadow-sm)] text-center">
+              <p
+                className="text-lg font-bold"
+                style={{ fontFamily: "var(--font-display)" }}
+              >
+                {totalEntries}
+              </p>
+              <p className="text-[10px] text-ink-tertiary">篇日记</p>
+            </div>
+            <div className="bg-surface-raised rounded-[var(--radius-lg)] p-3 shadow-[var(--shadow-sm)] text-center">
+              <p
+                className="text-lg font-bold"
+                style={{ fontFamily: "var(--font-display)" }}
+              >
+                {formatWordCount(totalWords)}
+              </p>
+              <p className="text-[10px] text-ink-tertiary">字</p>
+            </div>
+            <div className="bg-surface-raised rounded-[var(--radius-lg)] p-3 shadow-[var(--shadow-sm)] text-center">
+              <p
+                className="text-lg font-bold"
+                style={{ fontFamily: "var(--font-display)" }}
+              >
+                {streak}
+              </p>
+              <p className="text-[10px] text-ink-tertiary">天连续</p>
+            </div>
+          </div>
+        )}
+
+        {/* Quick Actions */}
+        <div className="grid grid-cols-2 gap-3">
+          <Link
+            href="/diary/new"
+            className="bg-surface-raised rounded-[var(--radius-xl)] p-4 shadow-[var(--shadow-sm)] active:scale-[0.98] transition"
+          >
+            <div className="text-3xl mb-3">📝</div>
+            <p className="font-medium text-sm">写日记</p>
+            <p className="text-xs text-ink-tertiary mt-0.5">记录此刻</p>
+          </Link>
+          <Link
+            href="/cards"
+            className="bg-surface-raised rounded-[var(--radius-xl)] p-4 shadow-[var(--shadow-sm)] active:scale-[0.98] transition"
+          >
+            <div className="text-3xl mb-3">🪞</div>
+            <p className="font-medium text-sm">灵魂画像</p>
+            <p className="text-xs text-ink-tertiary mt-0.5">小灵眼中的你</p>
+          </Link>
+        </div>
+
         {/* Recent Diaries */}
-        <div className="col-span-2 bg-surface-raised rounded-[var(--radius-xl)] p-4 shadow-[var(--shadow-sm)]">
+        <div className="bg-surface-raised rounded-[var(--radius-xl)] p-4 shadow-[var(--shadow-sm)]">
           <div className="flex items-center justify-between mb-3">
             <p className="text-sm text-ink-secondary">最近日记</p>
             <Link href="/diary" className="text-xs text-peach">
@@ -235,6 +278,46 @@ export default function DashboardPage() {
               还没有日记，开始写下第一篇吧
             </div>
           )}
+        </div>
+
+        {/* Weekly Mood (compact) */}
+        <div className="bg-surface-raised rounded-[var(--radius-xl)] p-4 shadow-[var(--shadow-sm)]">
+          <p className="text-xs text-ink-tertiary mb-2">本周心情</p>
+          <div className="flex justify-between gap-1">
+            {weekMoods.map((item, i) => (
+              <div key={i} className="flex flex-col items-center gap-1">
+                <div
+                  className="w-7 h-7 rounded-full flex items-center justify-center"
+                  style={
+                    item.mood
+                      ? { backgroundColor: item.mood.color }
+                      : undefined
+                  }
+                >
+                  {item.mood ? (
+                    <span className="text-sm">{item.mood.emoji}</span>
+                  ) : (
+                    <div
+                      className={`w-full h-full rounded-full ${
+                        item.isToday
+                          ? "bg-peach/20 border-2 border-dashed border-peach"
+                          : "bg-surface-sunken"
+                      }`}
+                    />
+                  )}
+                </div>
+                <span
+                  className={`text-[10px] ${
+                    item.isToday
+                      ? "text-peach font-bold"
+                      : "text-ink-tertiary"
+                  }`}
+                >
+                  {item.day}
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>

@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS profiles (
   id          uuid PRIMARY KEY REFERENCES auth.users ON DELETE CASCADE,
   nickname    text,
   avatar_url  text,
+  is_activated boolean DEFAULT false,
   is_premium  boolean DEFAULT false,
   premium_until timestamptz,
   created_at  timestamptz DEFAULT now()
@@ -264,3 +265,44 @@ DO $$ BEGIN
     ON achievements FOR ALL USING (auth.uid() = user_id);
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
+
+-- =============================================================
+-- invitation_codes: Gated access codes (managed via SQL, no user RLS)
+-- =============================================================
+CREATE TABLE IF NOT EXISTS invitation_codes (
+  id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  code       text UNIQUE NOT NULL,
+  max_uses   int DEFAULT 1,
+  used_count int DEFAULT 0,
+  is_active  boolean DEFAULT true,
+  created_at timestamptz DEFAULT now()
+);
+
+ALTER TABLE invitation_codes ENABLE ROW LEVEL SECURITY;
+-- No user-facing RLS policies: only service_role or RPC functions access this table
+
+-- Atomic redeem: validate code + activate profile in one transaction
+CREATE OR REPLACE FUNCTION redeem_invitation_code(p_code text, p_user_id uuid)
+RETURNS boolean AS $$
+DECLARE
+  v_code_id uuid;
+BEGIN
+  -- Lock and validate the code row
+  SELECT id INTO v_code_id
+  FROM invitation_codes
+  WHERE code = p_code AND is_active = true AND used_count < max_uses
+  FOR UPDATE;
+
+  IF v_code_id IS NULL THEN
+    RETURN false;
+  END IF;
+
+  -- Increment used_count
+  UPDATE invitation_codes SET used_count = used_count + 1 WHERE id = v_code_id;
+
+  -- Activate user profile
+  UPDATE profiles SET is_activated = true WHERE id = p_user_id;
+
+  RETURN true;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;

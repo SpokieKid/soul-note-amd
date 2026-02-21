@@ -9,8 +9,10 @@
 import { useState, useRef } from "react";
 import { SoulPortraitCard, SoulPortraitData } from "@/components/cards/soul-portrait";
 import { shareToXiaohongshu, generateSoulPortraitCaption } from "@/lib/share";
+import { captureCardAsDataUrl } from "@/lib/card-generator";
 import { Button } from "@/components/ui";
 import Link from "next/link";
+import { isNativeApp, shareCardNative, haptic } from "@/lib/native-bridge";
 
 type Status = "idle" | "generating" | "ready" | "sharing" | "shared" | "error";
 
@@ -45,15 +47,18 @@ export default function CardsPage() {
   async function share() {
     if (!cardRef.current || !portrait) return;
     setStatus("sharing");
+    const caption = generateSoulPortraitCaption(portrait.diaryCount, portrait.oneLiner);
 
     try {
-      await shareToXiaohongshu({
-        cardElement: cardRef.current,
-        caption: generateSoulPortraitCaption(portrait.diaryCount, portrait.oneLiner),
-      });
+      if (isNativeApp()) {
+        const dataUrl = await captureCardAsDataUrl(cardRef.current);
+        shareCardNative(dataUrl, caption);
+        haptic("success");
+      } else {
+        await shareToXiaohongshu({ cardElement: cardRef.current, caption });
+      }
       setStatus("shared");
     } catch {
-      // User might have cancelled the share — still success
       setStatus("shared");
     }
   }
@@ -73,10 +78,10 @@ export default function CardsPage() {
           className="text-2xl md:text-3xl font-bold text-center mb-2"
           style={{ fontFamily: "var(--font-display)" }}
         >
-          AI 看到的你
+          小灵眼中的你
         </h1>
         <p className="text-sm text-ink-secondary text-center mb-8">
-          基于你的日记，AI 为你生成灵魂画像
+          基于你的日记，小灵为你生成灵魂画像
         </p>
 
         {/* Card Display — responsive scale wrapper */}
@@ -105,7 +110,7 @@ export default function CardsPage() {
             <div className="flex flex-col items-center gap-3 py-16">
               <div className="w-8 h-8 border-2 border-peach border-t-transparent rounded-full animate-spin" />
               <p className="text-sm text-ink-secondary">
-                AI 正在阅读你的日记...
+                小灵正在阅读你的日记...
               </p>
             </div>
           )}

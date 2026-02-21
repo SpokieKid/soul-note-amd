@@ -12,9 +12,9 @@ import { usePathname } from "next/navigation";
 const tabs = [
   { href: "/", label: "首页", icon: "🏠" },
   { href: "/diary", label: "日记", icon: "📝" },
-  { href: "/chat", label: "AI", icon: "✨" },
+  { href: "/chat", label: "小灵", icon: "✨" },
   { href: "/checkin", label: "打卡", icon: "🔥" },
-  { href: "/insights", label: "数据", icon: "📊" },
+  { href: "/profile", label: "我的", icon: "👤" },
 ] as const;
 
 export default function MainLayout({
@@ -35,7 +35,7 @@ export default function MainLayout({
           >
             灵记
           </h1>
-          <p className="text-xs text-ink-tertiary mt-0.5">AI 灵魂日记</p>
+          <p className="text-xs text-ink-tertiary mt-0.5">灵魂日记</p>
         </div>
         <div className="flex flex-col gap-1 px-3 flex-1">
           {tabs.map((tab) => {
@@ -67,7 +67,7 @@ export default function MainLayout({
             className="flex items-center gap-2 px-3 py-2.5 rounded-[var(--radius-md)] text-sm bg-gradient-to-r from-lavender/10 to-peach/10 text-ink-secondary hover:text-ink transition"
           >
             <span>🪞</span>
-            <span>AI 看到的你</span>
+            <span>小灵眼中的你</span>
           </Link>
         </div>
       </nav>

@@ -36,6 +36,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# css obfuscator
+css-obfuscator/
+
 # iOS
 ios/build/
 ios/*.xcworkspace/xcuserdata/

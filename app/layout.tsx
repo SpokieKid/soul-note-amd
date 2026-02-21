@@ -5,11 +5,12 @@
  * [PROTOCOL]: Update this header on changes, then check CLAUDE.md
  */
 import type { Metadata, Viewport } from "next";
+import { DevtoolsGuard } from "@/components/ui/devtools-guard";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "灵记 - AI 灵魂日记",
-  description: "写日记，让 AI 读懂你的灵魂",
+  title: "灵记 - 灵魂日记",
+  description: "写日记，让小灵读懂你的灵魂",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
@@ -35,9 +36,11 @@ export default function RootLayout({
   return (
     <html lang="zh-CN">
       <head>
-        <link rel="apple-touch-icon" href="/icon-192.png" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css" />
       </head>
       <body className="bg-cream text-ink antialiased">
+        <DevtoolsGuard />
         {children}
         <script
           dangerouslySetInnerHTML={{

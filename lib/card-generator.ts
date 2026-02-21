@@ -1,22 +1,32 @@
 /**
  * [INPUT]: Depends on html-to-image library
- * [OUTPUT]: Exports captureCard() to convert DOM element to image blob
+ * [OUTPUT]: Exports captureCardAsDataUrl(), captureCard(), saveToGallery()
  * [POS]: Client-side card image generator, used by share flow
  * [PROTOCOL]: Update this header on changes, then check CLAUDE.md
  */
-import { toPng } from "html-to-image";
+import { toPng, getFontEmbedCSS } from "html-to-image";
+
+/**
+ * Capture a DOM element as a high-res PNG data URL.
+ * Pre-embeds webfont data (LXGW WenKai from CDN) into the SVG foreignObject
+ * so the font renders correctly in the captured image.
+ */
+export async function captureCardAsDataUrl(element: HTMLElement): Promise<string> {
+  const fontEmbedCSS = await getFontEmbedCSS(element);
+
+  return toPng(element, {
+    quality: 1,
+    pixelRatio: 3,
+    cacheBust: true,
+    fontEmbedCSS,
+  });
+}
 
 /**
  * Capture a DOM element as a PNG image blob.
- * The element should be a 3:4 ratio card component.
  */
 export async function captureCard(element: HTMLElement): Promise<Blob> {
-  const dataUrl = await toPng(element, {
-    quality: 1,
-    pixelRatio: 3, // High DPI for crisp Xiaohongshu sharing
-    cacheBust: true,
-  });
-
+  const dataUrl = await captureCardAsDataUrl(element);
   const response = await fetch(dataUrl);
   return response.blob();
 }

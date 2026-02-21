@@ -1,0 +1,677 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0A5635BDF2929F026A98958C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 0B1056BF7E09D07DB03B2D04 /* Assets.xcassets */; };
+		1BFBEFDC3E413E9D29D1F3A6 /* SplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C6987541DBB69AEE77B3F7C /* SplashView.swift */; };
+		21144698FCA29111EE835C85 /* BiometricService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 797B2640013B7FAFC812A678 /* BiometricService.swift */; };
+		2A7BBB50ED49DF1B6EA8C81C /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAE3CF3F1303BB446DA7474F /* ShareViewController.swift */; };
+		3027ECA7DEE62985A0EF9E4B /* LingJiWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62BDF59AD7F961DD2C488CC6 /* LingJiWidgetBundle.swift */; };
+		3962F7E5FB26109ABB1C3554 /* LingJiWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6CC96595B0FB6A81D0D465EB /* LingJiWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		45DD57E8DEFF0B0EE1CD9141 /* AuthTokenStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C9CDDA983D7B427C39772BD /* AuthTokenStore.swift */; };
+		56DACB9F66E98C98E668EC18 /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFAE8DE74E103B7A70D74CB3 /* AppGroup.swift */; };
+		5ED64B9A8B35225C42B9EC93 /* LingJiShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 36D367F8B776F313C02FAD06 /* LingJiShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		67AED1D904CC8F9EAFC06864 /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCFF1FACC884B8528A34DDDC /* Constants.swift */; };
+		8942773D8EA3085D01A7BB52 /* ImportGuideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4E76307D79684DFBC14D29B /* ImportGuideView.swift */; };
+		8CAF69F4F47A516754D7734C /* HapticFeedbackManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D36075D77F266767EF24E8AD /* HapticFeedbackManager.swift */; };
+		8E19A831F6AA45D12519BCFA /* MoodStreakWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F202C8F9DBD4963F8D12CA8 /* MoodStreakWidget.swift */; };
+		8EF186C3FBCC25E29A1F4C57 /* WebContainerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 119A26E3F0C6951EE1A8A056 /* WebContainerView.swift */; };
+		93E6B490CBF3AE51478E29AE /* BridgeProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6165BD02F64529B48834C1BC /* BridgeProtocol.swift */; };
+		A3DBBB3E70A9375EF57899E7 /* AppShortcutsProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D6549BE61BE0B00B860DAC /* AppShortcutsProvider.swift */; };
+		AC24AB3CE6EFF1BA6DA38EB3 /* WebViewCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01D08BF4E84386EF21D458AB /* WebViewCoordinator.swift */; };
+		AD65D5F2D4F0AF3A3DA27432 /* BiometricLockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EC07DB849B89EF23D57302F /* BiometricLockView.swift */; };
+		BFC308EDAE2730CDF925A502 /* WidgetDataSyncService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 072C1F9444E72F94315DDC99 /* WidgetDataSyncService.swift */; };
+		C53E5884FB6110A1B8FD7A47 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 073C3BBB7FBC6395E2DF1D04 /* AppDelegate.swift */; };
+		C5AA91C1C80773EDE9788E0D /* DiaryAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E8A24233E2F14759C4A8BDA /* DiaryAPIClient.swift */; };
+		CE9D0D3DC87DDC14607FCCE7 /* SharedKeychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABDCABEA0449EC150C493583 /* SharedKeychain.swift */; };
+		D9871CEC12C19C8D1EC78A12 /* ImportDiaryIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEF04D287736AD1A61BAA2CB /* ImportDiaryIntent.swift */; };
+		DEC58E8C4E8A29570C60FBE5 /* SharedKeychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABDCABEA0449EC150C493583 /* SharedKeychain.swift */; };
+		E16707C45A046C8C8189A59B /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFAE8DE74E103B7A70D74CB3 /* AppGroup.swift */; };
+		F750A3EE6F2623021E6591D5 /* LingJiApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCE23174E5185E34A8E2CB67 /* LingJiApp.swift */; };
+		F8095A751A87FBAA3E13733B /* PushNotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DE233614CC120E4F5F359DF /* PushNotificationService.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		6A42CC90B76FF1E3A3DD3E79 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6DC717A660CAAEA08F7DD230 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 533648F0810B8FD3F97657F5;
+			remoteInfo = LingJiWidget;
+		};
+		EB7986D81C152E1164A984CF /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6DC717A660CAAEA08F7DD230 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E351CF8331CDF2368E8D4978;
+			remoteInfo = LingJiShareExtension;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		409D9DF3ED9D7D858D89DE2F /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				3962F7E5FB26109ABB1C3554 /* LingJiWidget.appex in Embed Foundation Extensions */,
+				5ED64B9A8B35225C42B9EC93 /* LingJiShareExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		01D08BF4E84386EF21D458AB /* WebViewCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebViewCoordinator.swift; sourceTree = "<group>"; };
+		072C1F9444E72F94315DDC99 /* WidgetDataSyncService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetDataSyncService.swift; sourceTree = "<group>"; };
+		073C3BBB7FBC6395E2DF1D04 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		0B1056BF7E09D07DB03B2D04 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		0DD671043A743F18D779700F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		119A26E3F0C6951EE1A8A056 /* WebContainerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebContainerView.swift; sourceTree = "<group>"; };
+		1E8A24233E2F14759C4A8BDA /* DiaryAPIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiaryAPIClient.swift; sourceTree = "<group>"; };
+		2321A37BC07A7FCF24822A4B /* LingJi.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = LingJi.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		36D367F8B776F313C02FAD06 /* LingJiShareExtension.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = LingJiShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		3DE233614CC120E4F5F359DF /* PushNotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushNotificationService.swift; sourceTree = "<group>"; };
+		3EC07DB849B89EF23D57302F /* BiometricLockView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BiometricLockView.swift; sourceTree = "<group>"; };
+		3FE59362371E5F206752D905 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		4C6987541DBB69AEE77B3F7C /* SplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashView.swift; sourceTree = "<group>"; };
+		6165BD02F64529B48834C1BC /* BridgeProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BridgeProtocol.swift; sourceTree = "<group>"; };
+		62BDF59AD7F961DD2C488CC6 /* LingJiWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LingJiWidgetBundle.swift; sourceTree = "<group>"; };
+		6CC96595B0FB6A81D0D465EB /* LingJiWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = LingJiWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		797B2640013B7FAFC812A678 /* BiometricService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BiometricService.swift; sourceTree = "<group>"; };
+		899BDA1DC44312FDD9B76FDC /* LingJiShareExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = LingJiShareExtension.entitlements; sourceTree = "<group>"; };
+		8C9CDDA983D7B427C39772BD /* AuthTokenStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthTokenStore.swift; sourceTree = "<group>"; };
+		9D75E1E6C6A8990A77A15094 /* LingJiWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = LingJiWidget.entitlements; sourceTree = "<group>"; };
+		9F202C8F9DBD4963F8D12CA8 /* MoodStreakWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoodStreakWidget.swift; sourceTree = "<group>"; };
+		A1D6549BE61BE0B00B860DAC /* AppShortcutsProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppShortcutsProvider.swift; sourceTree = "<group>"; };
+		A8C27C0B7A2EF954E8681088 /* LingJi.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = LingJi.entitlements; sourceTree = "<group>"; };
+		ABDCABEA0449EC150C493583 /* SharedKeychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedKeychain.swift; sourceTree = "<group>"; };
+		AEF04D287736AD1A61BAA2CB /* ImportDiaryIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportDiaryIntent.swift; sourceTree = "<group>"; };
+		CAE3CF3F1303BB446DA7474F /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
+		CCE23174E5185E34A8E2CB67 /* LingJiApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LingJiApp.swift; sourceTree = "<group>"; };
+		CCFF1FACC884B8528A34DDDC /* Constants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
+		CFAE8DE74E103B7A70D74CB3 /* AppGroup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppGroup.swift; sourceTree = "<group>"; };
+		D36075D77F266767EF24E8AD /* HapticFeedbackManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HapticFeedbackManager.swift; sourceTree = "<group>"; };
+		E4E76307D79684DFBC14D29B /* ImportGuideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportGuideView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		03C4AF99B6284BE5A38E10E7 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				2321A37BC07A7FCF24822A4B /* LingJi.app */,
+				36D367F8B776F313C02FAD06 /* LingJiShareExtension.appex */,
+				6CC96595B0FB6A81D0D465EB /* LingJiWidget.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		05D511CD5970762831C4B177 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				3EC07DB849B89EF23D57302F /* BiometricLockView.swift */,
+				E4E76307D79684DFBC14D29B /* ImportGuideView.swift */,
+				4C6987541DBB69AEE77B3F7C /* SplashView.swift */,
+				119A26E3F0C6951EE1A8A056 /* WebContainerView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		07E645F1AD4B11E3ABD637D3 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				CCFF1FACC884B8528A34DDDC /* Constants.swift */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		0FDBA46ECF7CDCE3190D0ADF /* Bridge */ = {
+			isa = PBXGroup;
+			children = (
+				6165BD02F64529B48834C1BC /* BridgeProtocol.swift */,
+				01D08BF4E84386EF21D458AB /* WebViewCoordinator.swift */,
+			);
+			path = Bridge;
+			sourceTree = "<group>";
+		};
+		35B2F55AF5AE72054EAD2B17 /* LingJiWidget */ = {
+			isa = PBXGroup;
+			children = (
+				0DD671043A743F18D779700F /* Info.plist */,
+				9D75E1E6C6A8990A77A15094 /* LingJiWidget.entitlements */,
+				62BDF59AD7F961DD2C488CC6 /* LingJiWidgetBundle.swift */,
+				9F202C8F9DBD4963F8D12CA8 /* MoodStreakWidget.swift */,
+				59A0EA4796FD6ECD107465E0 /* Shared */,
+			);
+			path = LingJiWidget;
+			sourceTree = "<group>";
+		};
+		49BCCEC5EDA12DE49DEA67B9 /* LingJi */ = {
+			isa = PBXGroup;
+			children = (
+				073C3BBB7FBC6395E2DF1D04 /* AppDelegate.swift */,
+				0B1056BF7E09D07DB03B2D04 /* Assets.xcassets */,
+				A8C27C0B7A2EF954E8681088 /* LingJi.entitlements */,
+				CCE23174E5185E34A8E2CB67 /* LingJiApp.swift */,
+				0FDBA46ECF7CDCE3190D0ADF /* Bridge */,
+				07E645F1AD4B11E3ABD637D3 /* Config */,
+				4BCFFB062BFF63B8A993B493 /* Intents */,
+				9222E2AC415F4843ABE31AF5 /* Services */,
+				B7F273EB02E7F4A343083D3E /* Shared */,
+				EAD0812A07C02BF7A0956C06 /* Utils */,
+				05D511CD5970762831C4B177 /* Views */,
+			);
+			path = LingJi;
+			sourceTree = "<group>";
+		};
+		4BCFFB062BFF63B8A993B493 /* Intents */ = {
+			isa = PBXGroup;
+			children = (
+				A1D6549BE61BE0B00B860DAC /* AppShortcutsProvider.swift */,
+				AEF04D287736AD1A61BAA2CB /* ImportDiaryIntent.swift */,
+			);
+			path = Intents;
+			sourceTree = "<group>";
+		};
+		59A0EA4796FD6ECD107465E0 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		9222E2AC415F4843ABE31AF5 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				8C9CDDA983D7B427C39772BD /* AuthTokenStore.swift */,
+				797B2640013B7FAFC812A678 /* BiometricService.swift */,
+				1E8A24233E2F14759C4A8BDA /* DiaryAPIClient.swift */,
+				3DE233614CC120E4F5F359DF /* PushNotificationService.swift */,
+				072C1F9444E72F94315DDC99 /* WidgetDataSyncService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		B3E0D0230AA4281AFF177159 /* LingJiShareExtension */ = {
+			isa = PBXGroup;
+			children = (
+				3FE59362371E5F206752D905 /* Info.plist */,
+				899BDA1DC44312FDD9B76FDC /* LingJiShareExtension.entitlements */,
+				CAE3CF3F1303BB446DA7474F /* ShareViewController.swift */,
+			);
+			path = LingJiShareExtension;
+			sourceTree = "<group>";
+		};
+		B7F273EB02E7F4A343083D3E /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				CFAE8DE74E103B7A70D74CB3 /* AppGroup.swift */,
+				ABDCABEA0449EC150C493583 /* SharedKeychain.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		EAD0812A07C02BF7A0956C06 /* Utils */ = {
+			isa = PBXGroup;
+			children = (
+				D36075D77F266767EF24E8AD /* HapticFeedbackManager.swift */,
+			);
+			path = Utils;
+			sourceTree = "<group>";
+		};
+		F5A57EE29DE1B4068E5DC182 = {
+			isa = PBXGroup;
+			children = (
+				49BCCEC5EDA12DE49DEA67B9 /* LingJi */,
+				B3E0D0230AA4281AFF177159 /* LingJiShareExtension */,
+				35B2F55AF5AE72054EAD2B17 /* LingJiWidget */,
+				03C4AF99B6284BE5A38E10E7 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		533648F0810B8FD3F97657F5 /* LingJiWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F2137CAE62E703C4FA0548BA /* Build configuration list for PBXNativeTarget "LingJiWidget" */;
+			buildPhases = (
+				A87CB037095959CD0EBA644D /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LingJiWidget;
+			packageProductDependencies = (
+			);
+			productName = LingJiWidget;
+			productReference = 6CC96595B0FB6A81D0D465EB /* LingJiWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		C0B66BA8FF9ADFD36E2E6638 /* LingJi */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6416F2CEB88F239919D889E1 /* Build configuration list for PBXNativeTarget "LingJi" */;
+			buildPhases = (
+				951AF136348BF56B32DC8C59 /* Sources */,
+				017D9F3FFB2F51A14EB9DABA /* Resources */,
+				409D9DF3ED9D7D858D89DE2F /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A2A0B2918A85849C2F8692C4 /* PBXTargetDependency */,
+				0C8350BDEC30091C3A89918B /* PBXTargetDependency */,
+			);
+			name = LingJi;
+			packageProductDependencies = (
+			);
+			productName = LingJi;
+			productReference = 2321A37BC07A7FCF24822A4B /* LingJi.app */;
+			productType = "com.apple.product-type.application";
+		};
+		E351CF8331CDF2368E8D4978 /* LingJiShareExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F6B85099C5FB4B483880D9F4 /* Build configuration list for PBXNativeTarget "LingJiShareExtension" */;
+			buildPhases = (
+				CF8A1F748369BB81B4B4B9FD /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LingJiShareExtension;
+			packageProductDependencies = (
+			);
+			productName = LingJiShareExtension;
+			productReference = 36D367F8B776F313C02FAD06 /* LingJiShareExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		6DC717A660CAAEA08F7DD230 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+			};
+			buildConfigurationList = FA4345D7C5AF6D5D7EB68249 /* Build configuration list for PBXProject "LingJi" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = F5A57EE29DE1B4068E5DC182;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				C0B66BA8FF9ADFD36E2E6638 /* LingJi */,
+				E351CF8331CDF2368E8D4978 /* LingJiShareExtension */,
+				533648F0810B8FD3F97657F5 /* LingJiWidget */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		017D9F3FFB2F51A14EB9DABA /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0A5635BDF2929F026A98958C /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		951AF136348BF56B32DC8C59 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C53E5884FB6110A1B8FD7A47 /* AppDelegate.swift in Sources */,
+				E16707C45A046C8C8189A59B /* AppGroup.swift in Sources */,
+				A3DBBB3E70A9375EF57899E7 /* AppShortcutsProvider.swift in Sources */,
+				45DD57E8DEFF0B0EE1CD9141 /* AuthTokenStore.swift in Sources */,
+				AD65D5F2D4F0AF3A3DA27432 /* BiometricLockView.swift in Sources */,
+				21144698FCA29111EE835C85 /* BiometricService.swift in Sources */,
+				93E6B490CBF3AE51478E29AE /* BridgeProtocol.swift in Sources */,
+				67AED1D904CC8F9EAFC06864 /* Constants.swift in Sources */,
+				C5AA91C1C80773EDE9788E0D /* DiaryAPIClient.swift in Sources */,
+				8CAF69F4F47A516754D7734C /* HapticFeedbackManager.swift in Sources */,
+				D9871CEC12C19C8D1EC78A12 /* ImportDiaryIntent.swift in Sources */,
+				8942773D8EA3085D01A7BB52 /* ImportGuideView.swift in Sources */,
+				F750A3EE6F2623021E6591D5 /* LingJiApp.swift in Sources */,
+				F8095A751A87FBAA3E13733B /* PushNotificationService.swift in Sources */,
+				CE9D0D3DC87DDC14607FCCE7 /* SharedKeychain.swift in Sources */,
+				1BFBEFDC3E413E9D29D1F3A6 /* SplashView.swift in Sources */,
+				8EF186C3FBCC25E29A1F4C57 /* WebContainerView.swift in Sources */,
+				AC24AB3CE6EFF1BA6DA38EB3 /* WebViewCoordinator.swift in Sources */,
+				BFC308EDAE2730CDF925A502 /* WidgetDataSyncService.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A87CB037095959CD0EBA644D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3027ECA7DEE62985A0EF9E4B /* LingJiWidgetBundle.swift in Sources */,
+				8E19A831F6AA45D12519BCFA /* MoodStreakWidget.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CF8A1F748369BB81B4B4B9FD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				56DACB9F66E98C98E668EC18 /* AppGroup.swift in Sources */,
+				2A7BBB50ED49DF1B6EA8C81C /* ShareViewController.swift in Sources */,
+				DEC58E8C4E8A29570C60FBE5 /* SharedKeychain.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		0C8350BDEC30091C3A89918B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E351CF8331CDF2368E8D4978 /* LingJiShareExtension */;
+			targetProxy = EB7986D81C152E1164A984CF /* PBXContainerItemProxy */;
+		};
+		A2A0B2918A85849C2F8692C4 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 533648F0810B8FD3F97657F5 /* LingJiWidget */;
+			targetProxy = 6A42CC90B76FF1E3A3DD3E79 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		1395D72AEF902ADE13EF743A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = LingJi/LingJi.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_GENERATION_MODE = GeneratedFile;
+				INFOPLIST_KEY_CFBundleDisplayName = "灵记";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Use Face ID to protect your diary";
+				INFOPLIST_KEY_UIBackgroundModes = "remote-notification";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIStatusBarStyle = UIStatusBarStyleDefault;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.lingji.diary;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		15FA4976D983D594D6524438 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.9;
+			};
+			name = Debug;
+		};
+		5EA1EEC9EB6663FE9081D546 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = LingJiWidget/LingJiWidget.entitlements;
+				INFOPLIST_FILE = LingJiWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.lingji.diary.widget;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		7538D6AD621A7F6FEA16A139 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.9;
+			};
+			name = Release;
+		};
+		8346D00B900E5A8254B90B93 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = LingJiShareExtension/LingJiShareExtension.entitlements;
+				INFOPLIST_FILE = LingJiShareExtension/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.lingji.diary.share;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		83BCA88CFB9B7CFAD4094262 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = LingJi/LingJi.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_GENERATION_MODE = GeneratedFile;
+				INFOPLIST_KEY_CFBundleDisplayName = "灵记";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Use Face ID to protect your diary";
+				INFOPLIST_KEY_UIBackgroundModes = "remote-notification";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIStatusBarStyle = UIStatusBarStyleDefault;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.lingji.diary;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		8C3B477B497E79328A88747D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = LingJiShareExtension/LingJiShareExtension.entitlements;
+				INFOPLIST_FILE = LingJiShareExtension/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.lingji.diary.share;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		E95F71D037B476BCF33B40C5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = LingJiWidget/LingJiWidget.entitlements;
+				INFOPLIST_FILE = LingJiWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.lingji.diary.widget;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		6416F2CEB88F239919D889E1 /* Build configuration list for PBXNativeTarget "LingJi" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1395D72AEF902ADE13EF743A /* Debug */,
+				83BCA88CFB9B7CFAD4094262 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F2137CAE62E703C4FA0548BA /* Build configuration list for PBXNativeTarget "LingJiWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E95F71D037B476BCF33B40C5 /* Debug */,
+				5EA1EEC9EB6663FE9081D546 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F6B85099C5FB4B483880D9F4 /* Build configuration list for PBXNativeTarget "LingJiShareExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8C3B477B497E79328A88747D /* Debug */,
+				8346D00B900E5A8254B90B93 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		FA4345D7C5AF6D5D7EB68249 /* Build configuration list for PBXProject "LingJi" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				15FA4976D983D594D6524438 /* Debug */,
+				7538D6AD621A7F6FEA16A139 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 6DC717A660CAAEA08F7DD230 /* Project object */;
+}

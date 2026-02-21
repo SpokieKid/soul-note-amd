@@ -9,6 +9,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { MoodSelector, Button, Textarea } from "@/components/ui";
 import type { MoodKey } from "@/components/ui";
+import { notifyCheckinComplete, haptic } from "@/lib/native-bridge";
 
 interface CheckinData {
   todayCheckin: {
@@ -79,6 +80,9 @@ export default function CheckinPage() {
       if (res.ok) {
         setDone(true);
         fetchData();
+        const json = await res.json();
+        notifyCheckinComplete(mood, json.streak_count || 1);
+        haptic("success");
       }
     } finally {
       setSaving(false);
@@ -142,7 +146,7 @@ export default function CheckinPage() {
                     : "bg-surface-sunken text-ink-tertiary"
                 }`}
               >
-                {date.getDate()}
+                {hasCheckin ? "✅" : date.getDate()}
               </div>
             );
           })}
@@ -171,7 +175,7 @@ export default function CheckinPage() {
               <span className="text-sm font-medium">
                 {streak >= 100 ? "百日故事解锁!" :
                  streak >= 30 ? "完整人格分析解锁!" :
-                 streak >= 14 ? "AI 来信解锁!" :
+                 streak >= 14 ? "小灵来信解锁!" :
                  "周报解锁!"}
               </span>
             </div>

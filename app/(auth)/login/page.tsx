@@ -8,6 +8,7 @@
 
 import { useState } from "react";
 import { createBrowserClient } from "@/lib/supabase/client";
+import { notifyAuthStateChanged } from "@/lib/native-bridge";
 
 type Mode = "login" | "signup";
 
@@ -38,6 +39,12 @@ export default function LoginPage() {
       return;
     }
 
+    const { data: { session } } = await supabase.auth.getSession();
+    notifyAuthStateChanged(
+      session?.user?.id ?? null,
+      session?.access_token ?? null
+    );
+
     window.location.href = "/";
   }
 
@@ -52,7 +59,7 @@ export default function LoginPage() {
           灵记
         </h1>
         <p className="text-ink-secondary text-lg">
-          写日记，让 AI 读懂你的灵魂
+          写日记，让小灵读懂你的灵魂
         </p>
       </div>
 

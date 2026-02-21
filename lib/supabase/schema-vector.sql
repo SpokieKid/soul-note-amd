@@ -15,11 +15,12 @@ ALTER TABLE diary_entries
 ALTER TABLE diary_entries
   ADD COLUMN IF NOT EXISTS is_embedded boolean DEFAULT false;
 
--- IVFFlat index for fast cosine similarity search
+-- HNSW index for cosine similarity search
+-- (IVFFlat with lists=100 breaks on small datasets — probes=1 default
+-- means only 1/100 lists checked, missing most entries)
 CREATE INDEX IF NOT EXISTS diary_entries_embedding_idx
   ON diary_entries
-  USING ivfflat (embedding vector_cosine_ops)
-  WITH (lists = 100);
+  USING hnsw (embedding vector_cosine_ops);
 
 -- Semantic diary search RPC
 CREATE OR REPLACE FUNCTION match_diary_entries(
