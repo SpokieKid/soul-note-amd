@@ -1,0 +1,124 @@
+/**
+ * [INPUT]: Depends on /api/diary POST, components/ui (Textarea, MoodSelector, Button)
+ * [OUTPUT]: New diary entry creation page
+ * [POS]: Immersive diary writing screen with mood selection
+ * [PROTOCOL]: Update this header on changes, then check CLAUDE.md
+ */
+"use client";
+
+import { useState, useRef, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { Textarea, MoodSelector, Button, MOODS } from "@/components/ui";
+import type { MoodKey } from "@/components/ui";
+
+export default function NewDiaryPage() {
+  const [content, setContent] = useState("");
+  const [mood, setMood] = useState<MoodKey | null>(null);
+  const [showMood, setShowMood] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const router = useRouter();
+
+  useEffect(() => {
+    textareaRef.current?.focus();
+  }, []);
+
+  const now = new Date();
+  const dateStr = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日`;
+  const weekDay = ["日", "一", "二", "三", "四", "五", "六"][now.getDay()];
+
+  async function save() {
+    if (!content.trim()) return;
+    setSaving(true);
+
+    try {
+      const res = await fetch("/api/diary", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          content: content.trim(),
+          mood,
+        }),
+      });
+
+      if (res.ok) {
+        router.push("/diary");
+        router.refresh();
+      }
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="min-h-dvh flex flex-col bg-cream">
+      {/* Top Bar */}
+      <div className="flex items-center justify-between px-4 md:px-6 pt-[calc(var(--safe-area-top)+0.75rem)] md:pt-4 pb-2">
+        <button
+          onClick={() => router.back()}
+          className="text-ink-secondary text-sm active:opacity-60 transition"
+        >
+          取消
+        </button>
+        <span className="text-xs text-ink-tertiary">
+          {dateStr} 周{weekDay}
+        </span>
+        <Button
+          size="sm"
+          onClick={save}
+          disabled={!content.trim() || saving}
+        >
+          {saving ? "保存中..." : "保存"}
+        </Button>
+      </div>
+
+      {/* Editor */}
+      <div className="flex-1 px-4 md:px-6 py-4">
+        <Textarea
+          ref={textareaRef}
+          value={content}
+          onChange={(e) => setContent(e.target.value)}
+          placeholder="今天想记录什么..."
+          className="text-lg min-h-[60vh]"
+        />
+      </div>
+
+      {/* Bottom Toolbar */}
+      <div className="border-t border-surface-sunken bg-surface-raised px-4 py-3 pb-[calc(var(--safe-area-bottom)+0.75rem)]">
+        {showMood ? (
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-sm text-ink-secondary">选择心情</span>
+              <button
+                onClick={() => setShowMood(false)}
+                className="text-xs text-ink-tertiary"
+              >
+                收起
+              </button>
+            </div>
+            <MoodSelector value={mood} onChange={setMood} size="sm" />
+          </div>
+        ) : (
+          <div className="flex items-center gap-4">
+            <button
+              onClick={() => setShowMood(true)}
+              className="flex items-center gap-1.5 text-sm text-ink-secondary active:opacity-60 transition"
+            >
+              {mood ? (
+                <span className="text-lg">
+                  {MOODS.find((m) => m.key === mood)?.emoji}
+                </span>
+              ) : (
+                <span>😊</span>
+              )}
+              <span>心情</span>
+            </button>
+            <span className="text-xs text-ink-tertiary ml-auto">
+              {content.length} 字
+            </span>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

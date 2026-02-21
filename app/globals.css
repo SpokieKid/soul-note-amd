@@ -1,0 +1,89 @@
+@import url("https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css") layer(base);
+@import "tailwindcss";
+
+@theme {
+  /* LingJi Design Tokens */
+
+  /* Core Colors */
+  --color-cream: #FFFDF7;
+  --color-peach: #FF8A8A;
+  --color-peach-light: #FFB5B5;
+  --color-peach-dark: #E06B6B;
+  --color-lavender: #9B7AFF;
+  --color-lavender-light: #C4B0FF;
+  --color-lavender-dark: #7B5AD9;
+  --color-mint: #93C293;
+  --color-mint-light: #B5D9B5;
+
+  /* Text Colors */
+  --color-ink: #2A2520;
+  --color-ink-secondary: #8C8580;
+  --color-ink-tertiary: #B5AFA7;
+
+  /* Surface Colors */
+  --color-surface: #FFFDF7;
+  --color-surface-raised: #FFFFFF;
+  --color-surface-sunken: #F5F0E8;
+
+  /* Mood Colors */
+  --color-mood-happy: #FFD93D;
+  --color-mood-calm: #93C293;
+  --color-mood-grateful: #FF8A8A;
+  --color-mood-excited: #FF6B6B;
+  --color-mood-anxious: #9B7AFF;
+  --color-mood-sad: #7BA7BC;
+  --color-mood-angry: #FF9B50;
+  --color-mood-tired: #B5AFA7;
+
+  /* Border Radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* Shadows (warm-toned) */
+  --shadow-sm: 0 1px 3px rgba(42, 37, 32, 0.06);
+  --shadow-md: 0 4px 12px rgba(42, 37, 32, 0.08);
+  --shadow-lg: 0 8px 24px rgba(42, 37, 32, 0.1);
+  --shadow-glow: 0 0 20px rgba(255, 138, 138, 0.2);
+
+  /* Font Family */
+  --font-display: "LXGW WenKai", "PingFang SC", "Hiragino Sans GB", sans-serif;
+  --font-body: "PingFang SC", "Hiragino Sans GB", -apple-system, sans-serif;
+}
+
+/* Base Styles */
+body {
+  font-family: var(--font-body);
+  background-color: var(--color-cream);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* PWA standalone mode: hide browser chrome */
+@media all and (display-mode: standalone) {
+  body {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
+
+/* Safe area padding for iOS */
+:root {
+  --safe-area-top: env(safe-area-inset-top, 0px);
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-left: env(safe-area-inset-left, 0px);
+  --safe-area-right: env(safe-area-inset-right, 0px);
+}

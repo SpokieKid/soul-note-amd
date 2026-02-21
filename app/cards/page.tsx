@@ -1,0 +1,160 @@
+/**
+ * [INPUT]: Depends on /api/cards, components/cards/soul-portrait, lib/share
+ * [OUTPUT]: Card generation + sharing page
+ * [POS]: Entry point for the viral soul portrait feature
+ * [PROTOCOL]: Update this header on changes, then check CLAUDE.md
+ */
+"use client";
+
+import { useState, useRef } from "react";
+import { SoulPortraitCard, SoulPortraitData } from "@/components/cards/soul-portrait";
+import { shareToXiaohongshu, generateSoulPortraitCaption } from "@/lib/share";
+import { Button } from "@/components/ui";
+import Link from "next/link";
+
+type Status = "idle" | "generating" | "ready" | "sharing" | "shared" | "error";
+
+export default function CardsPage() {
+  const [status, setStatus] = useState<Status>("idle");
+  const [portrait, setPortrait] = useState<SoulPortraitData | null>(null);
+  const [error, setError] = useState("");
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  async function generate() {
+    setStatus("generating");
+    setError("");
+
+    try {
+      const res = await fetch("/api/cards", { method: "POST" });
+      const json = await res.json();
+
+      if (!res.ok) {
+        setError(json.error || "生成失败");
+        setStatus("error");
+        return;
+      }
+
+      setPortrait(json.data);
+      setStatus("ready");
+    } catch {
+      setError("网络错误，请重试");
+      setStatus("error");
+    }
+  }
+
+  async function share() {
+    if (!cardRef.current || !portrait) return;
+    setStatus("sharing");
+
+    try {
+      await shareToXiaohongshu({
+        cardElement: cardRef.current,
+        caption: generateSoulPortraitCaption(portrait.diaryCount, portrait.oneLiner),
+      });
+      setStatus("shared");
+    } catch {
+      // User might have cancelled the share — still success
+      setStatus("shared");
+    }
+  }
+
+  return (
+    <div className="min-h-dvh bg-cream">
+      {/* Back button */}
+      <div className="px-4 pt-[calc(var(--safe-area-top)+0.75rem)] md:pt-6">
+        <Link href="/" className="text-sm text-ink-secondary hover:text-ink transition">
+          ← 返回
+        </Link>
+      </div>
+
+      <div className="px-4 md:px-6 pt-4 pb-8 max-w-2xl mx-auto">
+        {/* Header */}
+        <h1
+          className="text-2xl md:text-3xl font-bold text-center mb-2"
+          style={{ fontFamily: "var(--font-display)" }}
+        >
+          AI 看到的你
+        </h1>
+        <p className="text-sm text-ink-secondary text-center mb-8">
+          基于你的日记，AI 为你生成灵魂画像
+        </p>
+
+        {/* Card Display — responsive scale wrapper */}
+        {portrait && (
+          <div className="flex justify-center mb-6">
+            <div className="w-full max-w-[375px]">
+              <div
+                ref={cardRef}
+                className="rounded-[var(--radius-xl)] overflow-hidden shadow-[var(--shadow-lg)]"
+              >
+                <SoulPortraitCard data={portrait} />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Actions */}
+        <div className="flex flex-col items-center gap-3 max-w-sm mx-auto">
+          {status === "idle" && (
+            <Button size="full" onClick={generate}>
+              生成我的灵魂画像
+            </Button>
+          )}
+
+          {status === "generating" && (
+            <div className="flex flex-col items-center gap-3 py-16">
+              <div className="w-8 h-8 border-2 border-peach border-t-transparent rounded-full animate-spin" />
+              <p className="text-sm text-ink-secondary">
+                AI 正在阅读你的日记...
+              </p>
+            </div>
+          )}
+
+          {status === "ready" && (
+            <>
+              <Button size="full" onClick={share}>
+                分享到小红书
+              </Button>
+              <Button size="full" variant="secondary" onClick={generate}>
+                重新生成
+              </Button>
+            </>
+          )}
+
+          {status === "sharing" && (
+            <div className="flex items-center gap-2 py-4">
+              <div className="w-5 h-5 border-2 border-peach border-t-transparent rounded-full animate-spin" />
+              <p className="text-sm text-ink-secondary">
+                正在保存...
+              </p>
+            </div>
+          )}
+
+          {status === "shared" && (
+            <>
+              <div className="bg-mint/10 text-mint rounded-[var(--radius-lg)] px-4 py-3 text-sm text-center w-full">
+                图片已保存，文案已复制到剪贴板！
+                <br />
+                打开小红书粘贴即可发布
+              </div>
+              <Button size="full" variant="secondary" onClick={generate}>
+                重新生成
+              </Button>
+            </>
+          )}
+
+          {status === "error" && (
+            <>
+              <div className="bg-mood-angry/10 text-mood-angry rounded-[var(--radius-lg)] px-4 py-3 text-sm text-center w-full">
+                {error}
+              </div>
+              <Button size="full" onClick={generate}>
+                重试
+              </Button>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

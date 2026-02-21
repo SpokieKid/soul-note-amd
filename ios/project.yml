@@ -1,0 +1,108 @@
+name: LingJi
+options:
+  bundleIdPrefix: com.lingji
+  deploymentTarget:
+    iOS: "17.0"
+  xcodeVersion: "16.0"
+  generateEmptyDirectories: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+
+targets:
+  LingJi:
+    type: application
+    platform: iOS
+    sources:
+      - path: LingJi
+        excludes:
+          - "**/.DS_Store"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.lingji.diary
+        INFOPLIST_GENERATION_MODE: GeneratedFile
+        INFOPLIST_KEY_UILaunchScreen_Generation: true
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_UIStatusBarStyle: UIStatusBarStyleDefault
+        INFOPLIST_KEY_CFBundleDisplayName: "灵记"
+        INFOPLIST_KEY_NSFaceIDUsageDescription: "Use Face ID to protect your diary"
+        CODE_SIGN_ENTITLEMENTS: LingJi/LingJi.entitlements
+    entitlements:
+      path: LingJi/LingJi.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.lingji.diary
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)com.lingji.shared
+        aps-environment: development
+    dependencies:
+      - target: LingJiWidget
+        embed: true
+      - target: LingJiShareExtension
+        embed: true
+    info:
+      path: LingJi/Info.plist
+      properties:
+        CFBundleURLTypes:
+          - CFBundleURLSchemes:
+              - lingji
+            CFBundleURLName: LingJiDeepLink
+        UIBackgroundModes:
+          - remote-notification
+        NSFaceIDUsageDescription: "Use Face ID to protect your diary"
+
+  LingJiWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: LingJiWidget
+        excludes:
+          - "**/.DS_Store"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.lingji.diary.widget
+        INFOPLIST_GENERATION_MODE: GeneratedFile
+        CODE_SIGN_ENTITLEMENTS: LingJiWidget/LingJiWidget.entitlements
+    entitlements:
+      path: LingJiWidget/LingJiWidget.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.lingji.diary
+    info:
+      properties:
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+
+  LingJiShareExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: LingJiShareExtension
+        excludes:
+          - "**/.DS_Store"
+      - path: LingJi/Shared
+        excludes:
+          - "**/.DS_Store"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.lingji.diary.share
+        INFOPLIST_GENERATION_MODE: GeneratedFile
+        CODE_SIGN_ENTITLEMENTS: LingJiShareExtension/LingJiShareExtension.entitlements
+    entitlements:
+      path: LingJiShareExtension/LingJiShareExtension.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.lingji.diary
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)com.lingji.shared
+    info:
+      properties:
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsText: true
