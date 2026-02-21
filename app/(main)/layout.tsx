@@ -8,6 +8,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { PWAInstallPrompt } from "@/components/ui/pwa-install-prompt";
 
 const tabs = [
   { href: "/", label: "首页", icon: "🏠" },
@@ -26,6 +27,7 @@ export default function MainLayout({
 
   return (
     <div className="min-h-dvh md:flex">
+      <PWAInstallPrompt />
       {/* Desktop Sidebar — hidden on mobile */}
       <nav className="hidden md:flex md:flex-col md:w-56 lg:w-64 md:shrink-0 md:border-r md:border-surface-sunken md:bg-surface-raised md:h-dvh md:sticky md:top-0">
         <div className="px-5 pt-6 pb-4">
