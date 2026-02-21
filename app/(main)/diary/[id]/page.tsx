@@ -266,12 +266,7 @@ export default function DiaryDetailPage() {
           <div className="flex items-center justify-between">
             <span className="text-xs text-ink-tertiary">{entry.word_count} 字</span>
             <div className="flex items-center gap-4">
-              <button
-                onClick={openShare}
-                className="text-xs text-peach font-medium active:opacity-60 transition"
-              >
-                分享
-              </button>
+              {/* TODO: re-enable share when PWA save flow is resolved */}
               {showDelete ? (
                 <div className="flex items-center gap-3">
                   <span className="text-xs text-ink-secondary">确认删除?</span>
