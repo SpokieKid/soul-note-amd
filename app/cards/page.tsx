@@ -117,36 +117,14 @@ export default function CardsPage() {
 
           {status === "ready" && (
             <>
-              <Button size="full" onClick={share}>
-                分享到小红书
-              </Button>
+              {/* TODO: re-enable share when PWA save flow is resolved */}
               <Button size="full" variant="secondary" onClick={generate}>
                 重新生成
               </Button>
             </>
           )}
 
-          {status === "sharing" && (
-            <div className="flex items-center gap-2 py-4">
-              <div className="w-5 h-5 border-2 border-peach border-t-transparent rounded-full animate-spin" />
-              <p className="text-sm text-ink-secondary">
-                正在保存...
-              </p>
-            </div>
-          )}
-
-          {status === "shared" && (
-            <>
-              <div className="bg-mint/10 text-mint rounded-[var(--radius-lg)] px-4 py-3 text-sm text-center w-full">
-                图片已保存，文案已复制到剪贴板！
-                <br />
-                打开小红书粘贴即可发布
-              </div>
-              <Button size="full" variant="secondary" onClick={generate}>
-                重新生成
-              </Button>
-            </>
-          )}
+          {/* TODO: re-enable sharing/shared states when PWA save flow is resolved */}
 
           {status === "error" && (
             <>
