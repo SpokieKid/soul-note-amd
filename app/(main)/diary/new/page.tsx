@@ -1,7 +1,7 @@
 /**
  * [INPUT]: Depends on /api/diary POST, components/ui (Textarea, MoodSelector, Button)
  * [OUTPUT]: New diary entry creation page
- * [POS]: Immersive diary writing screen with mood selection
+ * [POS]: Immersive diary writing screen with mood selection + localStorage draft persistence
  * [PROTOCOL]: Update this header on changes, then check CLAUDE.md
  */
 "use client";
@@ -12,17 +12,55 @@ import { Textarea, MoodSelector, Button, MOODS } from "@/components/ui";
 import type { MoodKey } from "@/components/ui";
 import { notifyDiaryWritten, haptic } from "@/lib/native-bridge";
 
+const DRAFT_KEY = "lingji:diary-draft";
+
 export default function NewDiaryPage() {
   const [content, setContent] = useState("");
   const [mood, setMood] = useState<MoodKey | null>(null);
   const [showMood, setShowMood] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [draftHint, setDraftHint] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const saveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const router = useRouter();
 
+  /* Restore draft on mount */
   useEffect(() => {
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (raw) {
+        const draft = JSON.parse(raw);
+        if (draft.content) {
+          setContent(draft.content);
+          setMood(draft.mood ?? null);
+          setDraftHint(true);
+          setTimeout(() => setDraftHint(false), 3000);
+        }
+      }
+    } catch { /* corrupt draft, ignore */ }
     textareaRef.current?.focus();
   }, []);
+
+  /* Auto-save draft to localStorage (debounced 500ms) */
+  useEffect(() => {
+    if (!content.trim()) {
+      localStorage.removeItem(DRAFT_KEY);
+      return;
+    }
+    clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ content, mood }));
+    }, 500);
+    return () => clearTimeout(saveTimer.current);
+  }, [content, mood]);
+
+  /* Warn on tab/browser close when content exists */
+  useEffect(() => {
+    if (!content.trim()) return;
+    const handler = (e: BeforeUnloadEvent) => { e.preventDefault(); };
+    window.addEventListener("beforeunload", handler);
+    return () => window.removeEventListener("beforeunload", handler);
+  }, [content]);
 
   const now = new Date();
   const dateStr = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日`;
@@ -43,6 +81,7 @@ export default function NewDiaryPage() {
       });
 
       if (res.ok) {
+        localStorage.removeItem(DRAFT_KEY);
         notifyDiaryWritten(mood);
         haptic("success");
         router.push("/diary");
@@ -117,6 +156,9 @@ export default function NewDiaryPage() {
               <span>心情</span>
             </button>
             <span className="text-xs text-ink-tertiary ml-auto">
+              {draftHint && (
+                <span className="text-mint mr-1">草稿已恢复 ·</span>
+              )}
               {content.length} 字
             </span>
           </div>

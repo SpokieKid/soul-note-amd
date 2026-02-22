@@ -69,6 +69,16 @@ export default function DiaryDetailPage() {
     fetchEntry();
   }, [fetchEntry]);
 
+  /* Warn on tab close when editing with unsaved changes */
+  useEffect(() => {
+    if (!editing) return;
+    const hasChanges = content !== entry?.content || mood !== entry?.mood;
+    if (!hasChanges) return;
+    const handler = (e: BeforeUnloadEvent) => { e.preventDefault(); };
+    window.addEventListener("beforeunload", handler);
+    return () => window.removeEventListener("beforeunload", handler);
+  }, [editing, content, mood, entry]);
+
   async function save() {
     setSaving(true);
     try {
