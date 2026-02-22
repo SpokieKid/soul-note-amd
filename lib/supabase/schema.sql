@@ -281,7 +281,20 @@ CREATE TABLE IF NOT EXISTS invitation_codes (
 ALTER TABLE invitation_codes ENABLE ROW LEVEL SECURITY;
 -- No user-facing RLS policies: only service_role or RPC functions access this table
 
--- Atomic redeem: validate code + activate profile in one transaction
+-- =============================================================
+-- invitation_code_usages: Tracks who redeemed which code
+-- =============================================================
+CREATE TABLE IF NOT EXISTS invitation_code_usages (
+  id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  code_id    uuid NOT NULL REFERENCES invitation_codes(id),
+  user_id    uuid NOT NULL REFERENCES profiles(id),
+  used_at    timestamptz DEFAULT now(),
+  UNIQUE(code_id, user_id)
+);
+
+ALTER TABLE invitation_code_usages ENABLE ROW LEVEL SECURITY;
+
+-- Atomic redeem: validate code + activate profile + record usage
 CREATE OR REPLACE FUNCTION redeem_invitation_code(p_code text, p_user_id uuid)
 RETURNS boolean AS $$
 DECLARE
@@ -302,6 +315,9 @@ BEGIN
 
   -- Activate user profile
   UPDATE profiles SET is_activated = true WHERE id = p_user_id;
+
+  -- Track who used this code
+  INSERT INTO invitation_code_usages (code_id, user_id) VALUES (v_code_id, p_user_id);
 
   RETURN true;
 END;
