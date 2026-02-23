@@ -7,12 +7,11 @@
 
 /* ── Types ────────────────────────────────────────────────────────── */
 
-type GtagCommand = "config" | "event" | "set";
-
+/* eslint-disable @typescript-eslint/no-explicit-any */
 declare global {
   interface Window {
-    gtag: (command: GtagCommand, target: string, params?: Record<string, unknown>) => void;
-    dataLayer: unknown[];
+    gtag: (...args: any[]) => void;
+    dataLayer: any[];
   }
 }
 
@@ -25,12 +24,13 @@ let initialized = false;
 export function initGA(measurementId: string) {
   if (initialized || typeof window === "undefined" || !measurementId) return;
 
-  /* dataLayer bootstrap */
+  /* dataLayer bootstrap — must match Google's standard snippet exactly */
   window.dataLayer = window.dataLayer || [];
-  window.gtag = function (...args: [GtagCommand, string, Record<string, unknown>?]) {
-    window.dataLayer.push(args);
+  window.gtag = function () {
+    // eslint-disable-next-line prefer-rest-params
+    window.dataLayer.push(arguments);
   };
-  window.gtag("set", "linker", { accept_incoming: true });
+  window.gtag("js", new Date());
 
   /* Load gtag.js through our reverse proxy (bypasses GFW) */
   const script = document.createElement("script");

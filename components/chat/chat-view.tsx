@@ -88,8 +88,10 @@ export function ChatView({
           }
         }
 
-        // Default: first persona
-        if (list.length > 0) setActivePersona(list[0]);
+        // Default: prefer 小灵, fallback to first
+        if (list.length > 0) {
+          setActivePersona(list.find((p) => p.name === "小灵") || list[0]);
+        }
       })
       .catch(() => {});
 
