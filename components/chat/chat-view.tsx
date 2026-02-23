@@ -249,10 +249,11 @@ export function ChatView({
     }
   }, [conversationId, summarizing, trialStatus]);
 
-  // Switcher: 小灵 always first, then all others
-  const xiaoLing = personas.find((p) => p.name === "小灵");
-  const otherPersonas = personas.filter((p) => p.name !== "小灵");
-  const switcherPersonas = xiaoLing ? [xiaoLing, ...otherPersonas] : personas;
+  // Switcher: only the 5 core personas, 小灵 first
+  const CORE_PERSONAS = ["小灵", "温柔男友", "毒舌闺蜜", "心理咨询师", "暖心猫咪"];
+  const switcherPersonas = CORE_PERSONAS
+    .map((name) => personas.find((p) => p.name === name))
+    .filter((p): p is Persona => p !== undefined);
 
   const isXiaoLing = activePersona?.name === "小灵";
 
