@@ -211,10 +211,10 @@ export function ChatView({
     }
   }, [input, streaming, conversationId, activePersona?.id, onConversationCreated]);
 
-  // Switcher: 小灵 always first, then up to 3 others
+  // Switcher: 小灵 always first, then all others
   const xiaoLing = personas.find((p) => p.name === "小灵");
-  const otherPersonas = personas.filter((p) => p.name !== "小灵").slice(0, 3);
-  const switcherPersonas = xiaoLing ? [xiaoLing, ...otherPersonas] : personas.slice(0, 4);
+  const otherPersonas = personas.filter((p) => p.name !== "小灵");
+  const switcherPersonas = xiaoLing ? [xiaoLing, ...otherPersonas] : personas;
 
   const isXiaoLing = activePersona?.name === "小灵";
 
@@ -247,7 +247,7 @@ export function ChatView({
         )}
         {/* Persona switcher — only for new conversations */}
         {!isResumed && (
-          <div className="flex gap-1">
+          <div className="flex gap-1 overflow-x-auto scrollbar-hide">
             {switcherPersonas.map((p) => (
               <button
                 key={p.id}
