@@ -14,12 +14,15 @@ import { notifyDiaryWritten, haptic } from "@/lib/native-bridge";
 
 const DRAFT_KEY = "lingji:diary-draft";
 
+type SaveStatus = "idle" | "saving" | "saved" | "restored";
+
 export default function NewDiaryPage() {
   const [content, setContent] = useState("");
   const [mood, setMood] = useState<MoodKey | null>(null);
   const [showMood, setShowMood] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [draftHint, setDraftHint] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
+  const [lastSavedAt, setLastSavedAt] = useState<string>("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const router = useRouter();
@@ -33,8 +36,7 @@ export default function NewDiaryPage() {
         if (draft.content) {
           setContent(draft.content);
           setMood(draft.mood ?? null);
-          setDraftHint(true);
-          setTimeout(() => setDraftHint(false), 3000);
+          setSaveStatus("restored");
         }
       }
     } catch { /* corrupt draft, ignore */ }
@@ -45,11 +47,16 @@ export default function NewDiaryPage() {
   useEffect(() => {
     if (!content.trim()) {
       localStorage.removeItem(DRAFT_KEY);
+      setSaveStatus("idle");
       return;
     }
+    setSaveStatus("saving");
     clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => {
       localStorage.setItem(DRAFT_KEY, JSON.stringify({ content, mood }));
+      const now = new Date();
+      setLastSavedAt(`${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`);
+      setSaveStatus("saved");
     }, 500);
     return () => clearTimeout(saveTimer.current);
   }, [content, mood]);
@@ -95,23 +102,45 @@ export default function NewDiaryPage() {
   return (
     <div className="min-h-dvh flex flex-col bg-cream">
       {/* Top Bar */}
-      <div className="flex items-center justify-between px-4 md:px-6 pt-[calc(var(--safe-area-top)+0.75rem)] md:pt-4 pb-2">
-        <button
-          onClick={() => router.back()}
-          className="text-ink-secondary text-sm active:opacity-60 transition"
-        >
-          取消
-        </button>
-        <span className="text-xs text-ink-tertiary">
-          {dateStr} 周{weekDay}
-        </span>
-        <Button
-          size="sm"
-          onClick={save}
-          disabled={!content.trim() || saving}
-        >
-          {saving ? "保存中..." : "保存"}
-        </Button>
+      <div className="sticky top-0 z-10 bg-cream">
+        <div className="flex items-center justify-between px-4 md:px-6 pt-[calc(var(--safe-area-top)+0.75rem)] md:pt-4 pb-2">
+          <button
+            onClick={() => router.back()}
+            className="text-ink-secondary text-sm active:opacity-60 transition"
+          >
+            取消
+          </button>
+          <span className="text-xs text-ink-tertiary">
+            {dateStr} 周{weekDay}
+          </span>
+          <Button
+            size="sm"
+            onClick={save}
+            disabled={!content.trim() || saving}
+          >
+            {saving ? "保存中..." : "保存"}
+          </Button>
+        </div>
+
+        {/* Persistent auto-save status banner */}
+        <div className="flex items-center justify-center gap-1.5 py-1.5 text-xs">
+          {saveStatus === "idle" && (
+            <span className="text-ink-tertiary">随时记录，自动保存</span>
+          )}
+          {saveStatus === "saving" && (
+            <span className="text-ink-tertiary">保存中...</span>
+          )}
+          {saveStatus === "saved" && (
+            <span className="text-mint transition-opacity duration-300">
+              已自动保存 {lastSavedAt}
+            </span>
+          )}
+          {saveStatus === "restored" && (
+            <span className="text-mint transition-opacity duration-300">
+              草稿已恢复
+            </span>
+          )}
+        </div>
       </div>
 
       {/* Editor */}
@@ -156,9 +185,6 @@ export default function NewDiaryPage() {
               <span>心情</span>
             </button>
             <span className="text-xs text-ink-tertiary ml-auto">
-              {draftHint && (
-                <span className="text-mint mr-1">草稿已恢复 ·</span>
-              )}
               {content.length} 字
             </span>
           </div>

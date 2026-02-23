@@ -47,9 +47,9 @@
   --shadow-lg: 0 8px 24px rgba(42, 37, 32, 0.1);
   --shadow-glow: 0 0 20px rgba(255, 138, 138, 0.2);
 
-  /* Font Family */
+  /* Font Family — LXGW WenKai is the brand font, used everywhere */
   --font-display: "LXGW WenKai", "PingFang SC", "Hiragino Sans GB", sans-serif;
-  --font-body: "PingFang SC", "Hiragino Sans GB", -apple-system, sans-serif;
+  --font-body: "LXGW WenKai", "PingFang SC", "Hiragino Sans GB", -apple-system, sans-serif;
 }
 
 /* Base Styles */
