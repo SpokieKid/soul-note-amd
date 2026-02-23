@@ -1,14 +1,14 @@
 /**
- * [INPUT]: Depends on /api/diary POST, /api/trial GET, components/ui (Textarea, MoodSelector, Button), components/trial
- * [OUTPUT]: New diary entry creation page with trial limit handling
- * [POS]: Immersive diary writing screen with mood selection + localStorage draft persistence
+ * [INPUT]: Depends on /api/diary POST + PUT, /api/trial GET, components/ui (Textarea, MoodSelector), components/trial
+ * [OUTPUT]: New diary entry creation page with auto-save to server
+ * [POS]: Immersive diary writing screen with mood selection + auto-save (localStorage fallback + API debounced)
  * [PROTOCOL]: Update this header on changes, then check CLAUDE.md
  */
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { Textarea, MoodSelector, Button, MOODS } from "@/components/ui";
+import { Textarea, MoodSelector, MOODS } from "@/components/ui";
 import type { MoodKey } from "@/components/ui";
 import { notifyDiaryWritten, haptic } from "@/lib/native-bridge";
 import { trackEvent } from "@/lib/analytics";
@@ -16,21 +16,82 @@ import type { TrialStatus } from "@/lib/trial";
 import TrialLimitModal from "@/components/trial/TrialLimitModal";
 
 const DRAFT_KEY = "lingji:diary-draft";
+const AUTO_SAVE_DELAY = 2000;
 
 type SaveStatus = "idle" | "saving" | "saved" | "restored";
+
+function formatTime() {
+  const now = new Date();
+  return `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+}
 
 export default function NewDiaryPage() {
   const [content, setContent] = useState("");
   const [mood, setMood] = useState<MoodKey | null>(null);
   const [showMood, setShowMood] = useState(false);
-  const [saving, setSaving] = useState(false);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
-  const [lastSavedAt, setLastSavedAt] = useState<string>("");
+  const [lastSavedAt, setLastSavedAt] = useState("");
   const [trialStatus, setTrialStatus] = useState<TrialStatus | null>(null);
   const [showTrialLimit, setShowTrialLimit] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const diaryIdRef = useRef<string | null>(null);
+  const lastSavedRef = useRef({ content: "", mood: null as MoodKey | null });
+  const isCreatingRef = useRef(false);
   const router = useRouter();
+
+  /* Persist to server: POST on first write, PUT on subsequent writes */
+  const saveToServer = useCallback(async (text: string, currentMood: MoodKey | null) => {
+    const trimmed = text.trim();
+    if (!trimmed) return false;
+    if (trimmed === lastSavedRef.current.content && currentMood === lastSavedRef.current.mood) return true;
+
+    setSaveStatus("saving");
+
+    try {
+      if (diaryIdRef.current) {
+        const res = await fetch(`/api/diary/${diaryIdRef.current}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ content: trimmed, mood: currentMood }),
+        });
+        if (!res.ok) return false;
+      } else {
+        if (isCreatingRef.current) return false;
+        isCreatingRef.current = true;
+        try {
+          const res = await fetch("/api/diary", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ content: trimmed, mood: currentMood }),
+          });
+          if (res.status === 403) {
+            const data = await res.json();
+            if (data.code === "TRIAL_LIMIT") setShowTrialLimit(true);
+            setSaveStatus("idle");
+            return false;
+          }
+          if (!res.ok) { setSaveStatus("idle"); return false; }
+          const { data } = await res.json();
+          diaryIdRef.current = data.id;
+          trackEvent("diary_create", { mood: currentMood, word_count: trimmed.length });
+          notifyDiaryWritten(currentMood);
+          haptic("success");
+        } finally {
+          isCreatingRef.current = false;
+        }
+      }
+
+      lastSavedRef.current = { content: trimmed, mood: currentMood };
+      localStorage.removeItem(DRAFT_KEY);
+      setLastSavedAt(formatTime());
+      setSaveStatus("saved");
+      return true;
+    } catch {
+      setSaveStatus("idle");
+      return false;
+    }
+  }, []);
 
   /* Restore draft on mount + fetch trial status */
   useEffect(() => {
@@ -44,73 +105,53 @@ export default function NewDiaryPage() {
           setSaveStatus("restored");
         }
       }
-    } catch { /* corrupt draft, ignore */ }
+    } catch { /* corrupt draft */ }
     textareaRef.current?.focus();
-
     fetch("/api/trial").then(r => r.json()).then(setTrialStatus).catch(() => {});
   }, []);
 
-  /* Auto-save draft to localStorage (debounced 500ms) */
+  /* Auto-save: localStorage immediately as fallback, API debounced 2s */
   useEffect(() => {
-    if (!content.trim()) {
+    const trimmed = content.trim();
+    if (!trimmed) {
       localStorage.removeItem(DRAFT_KEY);
-      setSaveStatus("idle");
+      if (!diaryIdRef.current) setSaveStatus("idle");
       return;
     }
-    setSaveStatus("saving");
-    clearTimeout(saveTimer.current);
-    saveTimer.current = setTimeout(() => {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify({ content, mood }));
-      const now = new Date();
-      setLastSavedAt(`${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`);
-      setSaveStatus("saved");
-    }, 500);
-    return () => clearTimeout(saveTimer.current);
-  }, [content, mood]);
 
-  /* Warn on tab/browser close when content exists */
+    if (trimmed === lastSavedRef.current.content && mood === lastSavedRef.current.mood) return;
+
+    localStorage.setItem(DRAFT_KEY, JSON.stringify({ content, mood }));
+
+    clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => saveToServer(content, mood), AUTO_SAVE_DELAY);
+    return () => clearTimeout(saveTimer.current);
+  }, [content, mood, saveToServer]);
+
+  /* Warn on browser/tab close if unsaved changes exist */
   useEffect(() => {
-    if (!content.trim()) return;
+    const trimmed = content.trim();
+    if (!trimmed) return;
+    if (trimmed === lastSavedRef.current.content && mood === lastSavedRef.current.mood) return;
     const handler = (e: BeforeUnloadEvent) => { e.preventDefault(); };
     window.addEventListener("beforeunload", handler);
     return () => window.removeEventListener("beforeunload", handler);
-  }, [content]);
+  }, [content, mood]);
+
+  /* Flush pending save then navigate back */
+  async function handleBack() {
+    clearTimeout(saveTimer.current);
+    const trimmed = content.trim();
+    const hasUnsaved = trimmed && (trimmed !== lastSavedRef.current.content || mood !== lastSavedRef.current.mood);
+    if (hasUnsaved && !isCreatingRef.current) {
+      await saveToServer(content, mood);
+    }
+    router.back();
+  }
 
   const now = new Date();
   const dateStr = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日`;
   const weekDay = ["日", "一", "二", "三", "四", "五", "六"][now.getDay()];
-
-  async function save() {
-    if (!content.trim()) return;
-    setSaving(true);
-
-    try {
-      const res = await fetch("/api/diary", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          content: content.trim(),
-          mood,
-        }),
-      });
-
-      if (res.ok) {
-        localStorage.removeItem(DRAFT_KEY);
-        trackEvent("diary_create", { mood, word_count: content.trim().length });
-        notifyDiaryWritten(mood);
-        haptic("success");
-        router.push("/diary");
-        router.refresh();
-      } else if (res.status === 403) {
-        const data = await res.json();
-        if (data.code === "TRIAL_LIMIT") {
-          setShowTrialLimit(true);
-        }
-      }
-    } finally {
-      setSaving(false);
-    }
-  }
 
   return (
     <div className="min-h-dvh flex flex-col bg-cream">
@@ -118,24 +159,18 @@ export default function NewDiaryPage() {
       <div className="sticky top-0 z-10 bg-cream">
         <div className="flex items-center justify-between px-4 md:px-6 pt-[calc(var(--safe-area-top)+0.75rem)] md:pt-4 pb-2">
           <button
-            onClick={() => router.back()}
+            onClick={handleBack}
             className="text-ink-secondary text-sm active:opacity-60 transition"
           >
-            取消
+            ← 返回
           </button>
           <span className="text-xs text-ink-tertiary">
             {dateStr} 周{weekDay}
           </span>
-          <Button
-            size="sm"
-            onClick={save}
-            disabled={!content.trim() || saving}
-          >
-            {saving ? "保存中..." : "保存"}
-          </Button>
+          <span className="w-10" />
         </div>
 
-        {/* Persistent auto-save status banner */}
+        {/* Auto-save status banner */}
         <div className="flex items-center justify-center gap-1.5 py-1.5 text-xs">
           {saveStatus === "idle" && (
             <span className="text-ink-tertiary">随时记录，自动保存</span>
