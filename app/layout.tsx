@@ -6,6 +6,7 @@
  */
 import type { Metadata, Viewport } from "next";
 import { DevtoolsGuard } from "@/components/ui/devtools-guard";
+import "lxgw-wenkai-webfont/style.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -37,7 +38,6 @@ export default function RootLayout({
     <html lang="zh-CN">
       <head>
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css" />
       </head>
       <body className="bg-cream text-ink antialiased">
         <DevtoolsGuard />

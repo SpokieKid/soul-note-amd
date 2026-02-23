@@ -1,6 +1,6 @@
 /* LingJi Service Worker — Cache-first for static, network-first for API */
 
-const CACHE_NAME = "lingji-v1";
+const CACHE_NAME = "lingji-v2";
 const STATIC_ASSETS = ["/", "/manifest.json"];
 
 self.addEventListener("install", (event) => {
