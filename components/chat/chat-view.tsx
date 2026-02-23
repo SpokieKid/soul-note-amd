@@ -211,6 +211,13 @@ export function ChatView({
     }
   }, [input, streaming, conversationId, activePersona?.id, onConversationCreated]);
 
+  // Switcher: 小灵 always first, then up to 3 others
+  const xiaoLing = personas.find((p) => p.name === "小灵");
+  const otherPersonas = personas.filter((p) => p.name !== "小灵").slice(0, 3);
+  const switcherPersonas = xiaoLing ? [xiaoLing, ...otherPersonas] : personas.slice(0, 4);
+
+  const isXiaoLing = activePersona?.name === "小灵";
+
   return (
     <div className="flex flex-col h-[calc(100dvh-4rem-var(--safe-area-bottom))] md:h-dvh">
       {/* Header */}
@@ -241,7 +248,7 @@ export function ChatView({
         {/* Persona switcher — only for new conversations */}
         {!isResumed && (
           <div className="flex gap-1">
-            {personas.slice(0, 4).map((p) => (
+            {switcherPersonas.map((p) => (
               <button
                 key={p.id}
                 onClick={() => {
@@ -271,9 +278,21 @@ export function ChatView({
               className="text-ink-secondary text-center"
               style={{ fontFamily: "var(--font-display)" }}
             >
-              我读过你所有的日记
-              <br />
-              想聊点什么?
+              {isXiaoLing ? (
+                <>
+                  嗨～我是小灵，你的灵魂日记守护精灵
+                  <br />
+                  你写下的每一段心事，我都记在心里
+                  <br />
+                  想和我聊聊吗？
+                </>
+              ) : (
+                <>
+                  我读过你所有的日记
+                  <br />
+                  想聊点什么?
+                </>
+              )}
             </p>
             <div className="flex flex-wrap justify-center gap-2">
               {QUICK_PROMPTS.map((prompt) => (
