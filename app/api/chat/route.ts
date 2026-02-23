@@ -8,6 +8,7 @@ import { NextRequest } from "next/server";
 import { createServerClient } from "@/lib/supabase/server";
 import { searchDiaries } from "@/lib/retrieval";
 import { chatCompletion } from "@/lib/openrouter";
+import { getTrialStatus, canChat, incrementChatUsage } from "@/lib/trial";
 
 export async function POST(request: NextRequest) {
   const supabase = await createServerClient();
@@ -21,6 +22,15 @@ export async function POST(request: NextRequest) {
 
   if (!message || !message.trim()) {
     return new Response("Message is required", { status: 400 });
+  }
+
+  // Trial limit check
+  const trialStatus = await getTrialStatus(supabase, user.id);
+  if (!canChat(trialStatus)) {
+    return new Response(
+      JSON.stringify({ error: "trial_chat_limit", code: "TRIAL_LIMIT" }),
+      { status: 403, headers: { "Content-Type": "application/json" } }
+    );
   }
 
   // 1. Get persona system prompt
@@ -110,13 +120,17 @@ export async function POST(request: NextRequest) {
     convId = conv?.id;
   }
 
-  // 7. Save user message
+  // 7. Save user message + track trial usage
   if (convId) {
     await supabase.from("messages").insert({
       conversation_id: convId,
       role: "user",
       content: message,
     });
+
+    if (trialStatus.plan === "trial") {
+      await incrementChatUsage(supabase, user.id);
+    }
   }
 
   // 8. Stream AI response

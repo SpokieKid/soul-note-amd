@@ -1,6 +1,6 @@
 /**
- * [INPUT]: Depends on /api/diary, /api/checkin, /api/insights, components/ui (DiaryCard)
- * [OUTPUT]: Home dashboard page with real data
+ * [INPUT]: Depends on /api/diary, /api/checkin, /api/insights, /api/trial, components/ui (DiaryCard), components/trial
+ * [OUTPUT]: Home dashboard page with real data + trial progress
  * [POS]: Main landing page after auth — action CTA + AI memory banner + stats + recent diaries
  * [PROTOCOL]: Update this header on changes, then check CLAUDE.md
  */
@@ -12,6 +12,10 @@ import type { MoodKey } from "@/components/ui";
 import Link from "next/link";
 import { isNativeApp, notifyAuthStateChanged } from "@/lib/native-bridge";
 import { createBrowserClient } from "@/lib/supabase/client";
+import type { TrialStatus } from "@/lib/trial";
+import TrialProgressBar from "@/components/trial/TrialProgressBar";
+import TrialWelcomeModal from "@/components/trial/TrialWelcomeModal";
+import TrialLimitModal from "@/components/trial/TrialLimitModal";
 
 interface DiaryEntry {
   id: string;
@@ -53,23 +57,28 @@ export default function DashboardPage() {
   const [diaries, setDiaries] = useState<DiaryEntry[]>([]);
   const [checkin, setCheckin] = useState<CheckinInfo | null>(null);
   const [insights, setInsights] = useState<InsightsData | null>(null);
+  const [trialStatus, setTrialStatus] = useState<TrialStatus | null>(null);
+  const [showLimitModal, setShowLimitModal] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const fetchAll = useCallback(async () => {
     try {
-      const [diaryRes, checkinRes, insightsRes] = await Promise.all([
+      const [diaryRes, checkinRes, insightsRes, trialRes] = await Promise.all([
         fetch("/api/diary?limit=3"),
         fetch("/api/checkin"),
         fetch("/api/insights"),
+        fetch("/api/trial"),
       ]);
 
       const diaryJson = await diaryRes.json();
       const checkinJson = await checkinRes.json();
       const insightsJson = await insightsRes.json();
+      const trialJson = await trialRes.json();
 
       setDiaries(diaryJson.data || []);
       setCheckin(checkinJson);
       setInsights(insightsJson);
+      setTrialStatus(trialJson);
     } catch {
       // Silently handle
     } finally {
@@ -130,6 +139,14 @@ export default function DashboardPage() {
       </div>
 
       <div className="space-y-3">
+        {/* Trial Progress */}
+        {trialStatus?.plan === "trial" && (
+          <TrialProgressBar
+            status={trialStatus}
+            onUpgrade={() => setShowLimitModal(true)}
+          />
+        )}
+
         {/* Record Mood CTA */}
         <Link
           href="/checkin"
@@ -320,6 +337,16 @@ export default function DashboardPage() {
           </div>
         </div>
       </div>
+
+      {/* Trial modals */}
+      {trialStatus?.plan === "trial" && <TrialWelcomeModal />}
+      {showLimitModal && trialStatus && (
+        <TrialLimitModal
+          type="diary"
+          status={trialStatus}
+          onClose={() => setShowLimitModal(false)}
+        />
+      )}
     </div>
   );
 }

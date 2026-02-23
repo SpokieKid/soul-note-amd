@@ -9,6 +9,7 @@
 import { useState } from "react";
 import { createBrowserClient } from "@/lib/supabase/client";
 import { notifyAuthStateChanged } from "@/lib/native-bridge";
+import { trackEvent } from "@/lib/analytics";
 
 type Mode = "login" | "signup";
 
@@ -38,6 +39,8 @@ export default function LoginPage() {
       setError(authError.message);
       return;
     }
+
+    trackEvent(mode === "signup" ? "signup" : "login");
 
     const { data: { session } } = await supabase.auth.getSession();
     notifyAuthStateChanged(

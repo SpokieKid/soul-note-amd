@@ -18,24 +18,30 @@ app/ - Next.js App Router (pages + API routes)
   api/insights/ - Aggregated stats (mood trends, word counts, activity)
   api/persona/ - AI persona CRUD (presets + custom)
   api/profile/ - User profile (GET info, DELETE account) + /export (diary JSON download)
-  api/activate/ - Invitation code validation + profile activation
+  api/activate/ - Invitation code validation + profile activation (code's plan_type → trial or paid)
+  api/trial/ - GET trial status (plan, diary/chat usage vs limits)
   api/cards/ - Soul portrait card data generation
   cards/ - Card generation + sharing page
 components/ - React components
   ui/ - 11 components: Button, Input, Textarea, Tag, Avatar, Badge, MoodSelector, DiaryCard, MessageBubble, PersonaCard, StatCard
-  chat/ - ChatView component (shared chat UI with streaming + personas)
+  chat/ - ChatView component (shared chat UI with streaming + personas + trial limits)
+  trial/ - Trial system UI (TrialWelcomeModal, TrialProgressBar, TrialLimitModal)
   cards/ - Shareable card components (SoulPortraitCard)
+  analytics-provider.tsx - GA4 initialization + automatic page_view tracking on route change
 lib/ - Core business logic
   supabase/client.ts - Browser-side Supabase client factory
   supabase/server.ts - Server-side Supabase client factory
   supabase/types.ts - Database type definitions
   supabase/schema.sql - Core database schema (tables + RLS + seed data + invitation codes)
   supabase/schema-vector.sql - pgvector setup (run AFTER enabling extension)
+  supabase/schema-trial.sql - Trial system columns (profiles.plan + trial_chat_used)
+  trial.ts - Trial logic (limits, status check, usage tracking)
   openrouter.ts - OpenRouter API wrapper (chatCompletion + createEmbedding)
   embedding.ts - Vectorization pipeline (diary → pgvector)
   retrieval.ts - RAG retrieval (pgvector similarity search)
   card-generator.ts - html-to-image card generation + save to gallery
   share.ts - Xiaohongshu share flow (save + copy caption)
+  analytics.ts - GA4 wrapper (initGA, trackPageView, trackEvent) — proxied through /ga to bypass GFW
   native-bridge.ts - JS bridge for iOS WKWebView (isNativeApp, haptic, share, auth sync)
 middleware.ts - Auth middleware (redirect unauthed → /login, authed → /)
 global.d.ts - TypeScript declarations for iOS WKWebView bridge (window.webkit)
@@ -56,11 +62,12 @@ middleware.ts - Supabase auth route protection
 
 ## Architecture
 
-4 services power the entire product:
+5 services power the entire product:
 - **Supabase**: Auth (email+password) + PostgreSQL + pgvector + Storage
 - **Next.js**: Frontend (React) + Backend (API Routes) in one framework
 - **OpenRouter**: AI gateway for embedding + chat models
 - **Vercel**: Deployment (frontend + serverless API)
+- **Google Analytics (GA4)**: User analytics, proxied via Next.js rewrites (/ga/*) to bypass GFW
 
 ## Design System
 
@@ -94,6 +101,13 @@ Daily Checkin → POST /api/checkin →
   2. Calculate streak from yesterday's checkin
   3. INSERT mood + gratitude + streak_count
 
+Trial Activation → POST /api/activate (with trial-type invitation code) →
+  1. redeem_invitation_code RPC → is_activated = true
+  2. Read code's plan_type → set profiles.plan = 'trial'
+  3. User enters app with limits: 10 diaries, 20 chats
+  4. API routes check limits before create (403 TRIAL_LIMIT on exceed)
+  5. Frontend shows TrialProgressBar + TrialLimitModal on hit
+
 Soul Portrait → POST /api/cards →
   1. Fetch all user diaries (limit 50)
   2. Send to OpenRouter with analysis prompt
@@ -107,5 +121,6 @@ Soul Portrait → POST /api/cards →
 2. Run `lib/supabase/schema.sql` in SQL Editor (core tables)
 3. Enable pgvector: Database → Extensions → search "vector" → Enable
 4. Run `lib/supabase/schema-vector.sql` in SQL Editor (embeddings)
-5. Copy `.env.local.example` to `.env.local`, fill in keys
-6. `npm install && npm run dev`
+5. Run `lib/supabase/schema-trial.sql` in SQL Editor (trial system)
+6. Copy `.env.local.example` to `.env.local`, fill in keys
+7. `npm install && npm run dev`

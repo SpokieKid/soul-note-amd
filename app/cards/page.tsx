@@ -13,6 +13,7 @@ import { captureCardAsDataUrl } from "@/lib/card-generator";
 import { Button } from "@/components/ui";
 import Link from "next/link";
 import { isNativeApp, shareCardNative, haptic } from "@/lib/native-bridge";
+import { trackEvent } from "@/lib/analytics";
 
 type Status = "idle" | "generating" | "ready" | "sharing" | "shared" | "error";
 
@@ -37,6 +38,7 @@ export default function CardsPage() {
       }
 
       setPortrait(json.data);
+      trackEvent("card_generate");
       setStatus("ready");
     } catch {
       setError("网络错误，请重试");

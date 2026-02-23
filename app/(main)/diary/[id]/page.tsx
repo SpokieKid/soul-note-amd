@@ -16,6 +16,7 @@ import type { CardTheme } from "@/components/cards/diary-share-card";
 import { generateDiaryCaption } from "@/lib/share";
 import { captureCardAsDataUrl } from "@/lib/card-generator";
 import { isNativeApp, shareCardNative, haptic } from "@/lib/native-bridge";
+import { trackEvent } from "@/lib/analytics";
 
 interface DiaryEntry {
   id: string;
@@ -66,7 +67,7 @@ export default function DiaryDetailPage() {
   }, [id, router]);
 
   useEffect(() => {
-    fetchEntry();
+    fetchEntry().then(() => trackEvent("diary_view"));
   }, [fetchEntry]);
 
   /* Warn on tab close when editing with unsaved changes */

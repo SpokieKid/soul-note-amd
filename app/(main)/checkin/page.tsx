@@ -10,6 +10,7 @@ import { useState, useEffect, useCallback } from "react";
 import { MoodSelector, Button, Textarea } from "@/components/ui";
 import type { MoodKey } from "@/components/ui";
 import { notifyCheckinComplete, haptic } from "@/lib/native-bridge";
+import { trackEvent } from "@/lib/analytics";
 
 interface CheckinData {
   todayCheckin: {
@@ -81,6 +82,7 @@ export default function CheckinPage() {
         setDone(true);
         fetchData();
         const json = await res.json();
+        trackEvent("checkin_complete", { mood, streak: json.streak_count || 1 });
         notifyCheckinComplete(mood, json.streak_count || 1);
         haptic("success");
       }

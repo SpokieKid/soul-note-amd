@@ -1,13 +1,14 @@
 /**
  * [INPUT]: Depends on lib/supabase/client, api/activate
  * [OUTPUT]: Invitation code entry page — gate between signup and full access
- * [POS]: Auth flow step after signup, before main app access
+ * [POS]: Auth flow step after signup, before main app access. Code's plan_type determines trial vs paid.
  * [PROTOCOL]: Update this header on changes, then check CLAUDE.md
  */
 "use client";
 
 import { useState } from "react";
 import { createBrowserClient } from "@/lib/supabase/client";
+import { trackEvent } from "@/lib/analytics";
 
 export default function ActivatePage() {
   const [code, setCode] = useState("");
@@ -34,6 +35,7 @@ export default function ActivatePage() {
       return;
     }
 
+    trackEvent("activate", { method: "invitation_code", plan: data.plan });
     window.location.href = "/";
   }
 
@@ -96,9 +98,22 @@ export default function ActivatePage() {
         </button>
       </div>
 
-      <p className="mt-8 text-xs text-ink-tertiary">
-        没有邀请码？请联系已有用户获取
-      </p>
+      {/* Purchase guide */}
+      <div className="mt-8 w-full max-w-sm md:max-w-md text-center">
+        <p className="text-xs text-ink-tertiary mb-2">没有邀请码？</p>
+        <a
+          href="http://xhslink.com/o/5iNzEhAQYkF"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 px-4 py-2 bg-surface-raised rounded-[var(--radius-lg)] shadow-[var(--shadow-sm)] text-sm text-ink active:scale-[0.98] transition"
+        >
+          <span>🛒</span>
+          <span>去小红书购买邀请码</span>
+        </a>
+        <p className="text-[10px] text-ink-tertiary mt-2 leading-relaxed">
+          打开笔记 → 下拉找到关联商品 → 购买后获得邀请码
+        </p>
+      </div>
     </div>
   );
 }

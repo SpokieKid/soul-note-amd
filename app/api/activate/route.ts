@@ -1,7 +1,7 @@
 /**
  * [INPUT]: Depends on lib/supabase/server's createServerClient
- * [OUTPUT]: POST /api/activate — validates invitation code, activates user profile
- * [POS]: Gatekeeper API, bridges invitation_codes table with profiles.is_activated
+ * [OUTPUT]: POST /api/activate — validates invitation code, activates user profile, sets plan based on code's plan_type
+ * [POS]: Gatekeeper API, bridges invitation_codes table with profiles.is_activated + plan
  * [PROTOCOL]: Update this header on changes, then check CLAUDE.md
  */
 import { NextRequest, NextResponse } from "next/server";
@@ -33,9 +33,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Already activated" }, { status: 409 });
   }
 
-  // Validate code — use service-level query (RLS disabled on invitation_codes)
-  // We use .rpc or direct query; since RLS blocks anon, we do an atomic update
-  // with a WHERE guard to prevent race conditions
+  // Validate code — atomic redeem via RPC
   const { data: updated, error: codeError } = await supabase
     .rpc("redeem_invitation_code", { p_code: trimmed, p_user_id: user.id });
 
@@ -46,5 +44,19 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  return NextResponse.json({ success: true });
+  // Read the code's plan_type to determine user's plan
+  const { data: codeRow } = await supabase
+    .from("invitation_codes")
+    .select("plan_type")
+    .eq("code", trimmed)
+    .single();
+
+  const plan = codeRow?.plan_type === "trial" ? "trial" : "paid";
+
+  await supabase
+    .from("profiles")
+    .update({ plan })
+    .eq("id", user.id);
+
+  return NextResponse.json({ success: true, plan });
 }

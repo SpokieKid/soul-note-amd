@@ -1,6 +1,6 @@
 /**
  * [INPUT]: Depends on nextjs-obfuscator for production code protection
- * [OUTPUT]: Exports Next.js configuration with security headers + JS obfuscation
+ * [OUTPUT]: Exports Next.js configuration with security headers + JS obfuscation + GA4 proxy rewrites
  * [POS]: Root config — controls build behavior, security headers, and source protection
  * [PROTOCOL]: Update this header on changes, then check CLAUDE.md
  */
@@ -77,6 +77,16 @@ const nextConfig: NextConfig = {
       headers: [
         { key: "Content-Type", value: "application/manifest+json" },
       ],
+    },
+  ],
+  rewrites: async () => [
+    {
+      source: "/ga/js",
+      destination: "https://www.googletagmanager.com/gtag/js",
+    },
+    {
+      source: "/ga/:path*",
+      destination: "https://www.google-analytics.com/:path*",
     },
   ],
 };

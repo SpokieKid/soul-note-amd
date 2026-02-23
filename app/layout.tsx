@@ -6,6 +6,7 @@
  */
 import type { Metadata, Viewport } from "next";
 import { DevtoolsGuard } from "@/components/ui/devtools-guard";
+import { AnalyticsProvider } from "@/components/analytics-provider";
 import "lxgw-wenkai-webfont/style.css";
 import "./globals.css";
 
@@ -41,6 +42,7 @@ export default function RootLayout({
       </head>
       <body className="bg-cream text-ink antialiased">
         <DevtoolsGuard />
+        <AnalyticsProvider />
         {children}
         <script
           dangerouslySetInnerHTML={{

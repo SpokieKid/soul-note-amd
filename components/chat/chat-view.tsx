@@ -1,6 +1,6 @@
 /**
- * [INPUT]: Depends on /api/chat, /api/persona, components/ui (MessageBubble)
- * [OUTPUT]: Exports ChatView — reusable chat UI with streaming, personas, RAG
+ * [INPUT]: Depends on /api/chat, /api/persona, /api/trial, components/ui (MessageBubble), components/trial
+ * [OUTPUT]: Exports ChatView — reusable chat UI with streaming, personas, RAG + trial limits
  * [POS]: Core chat component shared by /chat/new and /chat/[id]
  * [PROTOCOL]: Update this header on changes, then check CLAUDE.md
  */
@@ -8,6 +8,9 @@
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import { MessageBubble } from "@/components/ui";
+import { trackEvent } from "@/lib/analytics";
+import type { TrialStatus } from "@/lib/trial";
+import TrialLimitModal from "@/components/trial/TrialLimitModal";
 
 export interface ChatMessage {
   id: string;
@@ -52,6 +55,8 @@ export function ChatView({
   const [conversationId, setConversationId] = useState<string | null>(initialConversationId);
   const [personas, setPersonas] = useState<Persona[]>([]);
   const [activePersona, setActivePersona] = useState<Persona | null>(null);
+  const [trialStatus, setTrialStatus] = useState<TrialStatus | null>(null);
+  const [showTrialLimit, setShowTrialLimit] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -87,6 +92,8 @@ export function ChatView({
         if (list.length > 0) setActivePersona(list[0]);
       })
       .catch(() => {});
+
+    fetch("/api/trial").then(r => r.json()).then(setTrialStatus).catch(() => {});
   }, [initialPersonaId, initialPersonaEmoji]);
 
   useEffect(() => {
@@ -114,6 +121,7 @@ export function ChatView({
     setMessages((prev) => [...prev, userMsg]);
     setInput("");
     setStreaming(true);
+    trackEvent("chat_message", { persona_id: activePersona?.id });
 
     const assistantId = crypto.randomUUID();
     setMessages((prev) => [
@@ -131,6 +139,17 @@ export function ChatView({
           personaId: activePersona?.id,
         }),
       });
+
+      if (res.status === 403) {
+        try {
+          const data = await res.json();
+          if (data.code === "TRIAL_LIMIT") {
+            setMessages((prev) => prev.filter((m) => m.id !== assistantId));
+            setShowTrialLimit(true);
+            return;
+          }
+        } catch { /* fall through */ }
+      }
 
       if (!res.ok || !res.body) throw new Error("Chat failed");
 
@@ -283,6 +302,11 @@ export function ChatView({
 
       {/* Input */}
       <div className="border-t border-surface-sunken bg-surface-raised px-4 md:px-6 py-3 md:pb-4">
+        {trialStatus?.plan === "trial" && trialStatus.chatsLimit - trialStatus.chatsUsed <= 5 && (
+          <p className="text-[10px] text-peach text-center mb-1.5">
+            还剩 {trialStatus.chatsLimit - trialStatus.chatsUsed} 次和小灵对话
+          </p>
+        )}
         <div className="flex items-end gap-2">
           <textarea
             ref={inputRef}
@@ -307,6 +331,14 @@ export function ChatView({
           </button>
         </div>
       </div>
+
+      {showTrialLimit && (
+        <TrialLimitModal
+          type="chat"
+          status={trialStatus ?? undefined}
+          onClose={() => setShowTrialLimit(false)}
+        />
+      )}
     </div>
   );
 }

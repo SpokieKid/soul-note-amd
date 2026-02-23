@@ -1,6 +1,6 @@
 /**
- * [INPUT]: Depends on /api/diary POST, components/ui (Textarea, MoodSelector, Button)
- * [OUTPUT]: New diary entry creation page
+ * [INPUT]: Depends on /api/diary POST, /api/trial GET, components/ui (Textarea, MoodSelector, Button), components/trial
+ * [OUTPUT]: New diary entry creation page with trial limit handling
  * [POS]: Immersive diary writing screen with mood selection + localStorage draft persistence
  * [PROTOCOL]: Update this header on changes, then check CLAUDE.md
  */
@@ -11,6 +11,9 @@ import { useRouter } from "next/navigation";
 import { Textarea, MoodSelector, Button, MOODS } from "@/components/ui";
 import type { MoodKey } from "@/components/ui";
 import { notifyDiaryWritten, haptic } from "@/lib/native-bridge";
+import { trackEvent } from "@/lib/analytics";
+import type { TrialStatus } from "@/lib/trial";
+import TrialLimitModal from "@/components/trial/TrialLimitModal";
 
 const DRAFT_KEY = "lingji:diary-draft";
 
@@ -23,11 +26,13 @@ export default function NewDiaryPage() {
   const [saving, setSaving] = useState(false);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
   const [lastSavedAt, setLastSavedAt] = useState<string>("");
+  const [trialStatus, setTrialStatus] = useState<TrialStatus | null>(null);
+  const [showTrialLimit, setShowTrialLimit] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const router = useRouter();
 
-  /* Restore draft on mount */
+  /* Restore draft on mount + fetch trial status */
   useEffect(() => {
     try {
       const raw = localStorage.getItem(DRAFT_KEY);
@@ -41,6 +46,8 @@ export default function NewDiaryPage() {
       }
     } catch { /* corrupt draft, ignore */ }
     textareaRef.current?.focus();
+
+    fetch("/api/trial").then(r => r.json()).then(setTrialStatus).catch(() => {});
   }, []);
 
   /* Auto-save draft to localStorage (debounced 500ms) */
@@ -89,10 +96,16 @@ export default function NewDiaryPage() {
 
       if (res.ok) {
         localStorage.removeItem(DRAFT_KEY);
+        trackEvent("diary_create", { mood, word_count: content.trim().length });
         notifyDiaryWritten(mood);
         haptic("success");
         router.push("/diary");
         router.refresh();
+      } else if (res.status === 403) {
+        const data = await res.json();
+        if (data.code === "TRIAL_LIMIT") {
+          setShowTrialLimit(true);
+        }
       }
     } finally {
       setSaving(false);
@@ -184,12 +197,25 @@ export default function NewDiaryPage() {
               )}
               <span>心情</span>
             </button>
-            <span className="text-xs text-ink-tertiary ml-auto">
-              {content.length} 字
+            <span className="text-xs text-ink-tertiary ml-auto flex gap-2">
+              {trialStatus?.plan === "trial" && trialStatus.diariesLimit - trialStatus.diariesUsed <= 3 && (
+                <span className="text-peach">
+                  还剩 {trialStatus.diariesLimit - trialStatus.diariesUsed} 篇
+                </span>
+              )}
+              <span>{content.length} 字</span>
             </span>
           </div>
         )}
       </div>
+
+      {showTrialLimit && (
+        <TrialLimitModal
+          type="diary"
+          status={trialStatus ?? undefined}
+          onClose={() => setShowTrialLimit(false)}
+        />
+      )}
     </div>
   );
 }

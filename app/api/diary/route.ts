@@ -7,6 +7,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase/server";
 import { embedAndStore } from "@/lib/embedding";
+import { getTrialStatus, canWriteDiary } from "@/lib/trial";
 
 export async function GET(request: NextRequest) {
   const supabase = await createServerClient();
@@ -47,6 +48,15 @@ export async function POST(request: NextRequest) {
 
   if (!content || content.trim().length === 0) {
     return NextResponse.json({ error: "Content is required" }, { status: 400 });
+  }
+
+  // Trial limit check
+  const trialStatus = await getTrialStatus(supabase, user.id);
+  if (!canWriteDiary(trialStatus)) {
+    return NextResponse.json(
+      { error: "trial_diary_limit", code: "TRIAL_LIMIT" },
+      { status: 403 }
+    );
   }
 
   const wordCount = content.trim().length;
