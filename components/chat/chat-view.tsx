@@ -1,6 +1,7 @@
 /**
- * [INPUT]: Depends on /api/chat, /api/persona, /api/trial, components/ui (MessageBubble), components/trial
- * [OUTPUT]: Exports ChatView — reusable chat UI with streaming, personas, RAG + trial limits
+ * [INPUT]: Depends on /api/chat, /api/persona, /api/trial, /api/diary/from-chat,
+ *          components/ui (MessageBubble), components/trial, components/chat/save-to-diary-sheet
+ * [OUTPUT]: Exports ChatView — reusable chat UI with streaming, personas, RAG + trial limits + save-to-diary
  * [POS]: Core chat component shared by /chat/new and /chat/[id]
  * [PROTOCOL]: Update this header on changes, then check CLAUDE.md
  */
@@ -8,9 +9,11 @@
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import { MessageBubble } from "@/components/ui";
+import type { MoodKey } from "@/components/ui";
 import { trackEvent } from "@/lib/analytics";
 import type { TrialStatus } from "@/lib/trial";
 import TrialLimitModal from "@/components/trial/TrialLimitModal";
+import { SaveToDiarySheet } from "./save-to-diary-sheet";
 
 export interface ChatMessage {
   id: string;
@@ -57,6 +60,8 @@ export function ChatView({
   const [activePersona, setActivePersona] = useState<Persona | null>(null);
   const [trialStatus, setTrialStatus] = useState<TrialStatus | null>(null);
   const [showTrialLimit, setShowTrialLimit] = useState(false);
+  const [summarizing, setSummarizing] = useState(false);
+  const [saveDiary, setSaveDiary] = useState<{ summary: string; mood: MoodKey | null } | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -211,6 +216,39 @@ export function ChatView({
     }
   }, [input, streaming, conversationId, activePersona?.id, onConversationCreated]);
 
+  const handleSaveToDiary = useCallback(async () => {
+    if (!conversationId || summarizing) return;
+
+    // Check trial diary limit before AI call
+    if (trialStatus && trialStatus.plan === "trial" && trialStatus.diariesUsed >= trialStatus.diariesLimit) {
+      setShowTrialLimit(true);
+      return;
+    }
+
+    setSummarizing(true);
+    try {
+      const res = await fetch("/api/diary/from-chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ conversationId }),
+      });
+
+      if (res.status === 403) {
+        setShowTrialLimit(true);
+        return;
+      }
+
+      if (!res.ok) throw new Error("Summarization failed");
+
+      const { data } = await res.json();
+      setSaveDiary({ summary: data.summary, mood: data.suggestedMood });
+    } catch {
+      // Brief visual feedback — button returns to normal
+    } finally {
+      setSummarizing(false);
+    }
+  }, [conversationId, summarizing, trialStatus]);
+
   // Switcher: 小灵 always first, then all others
   const xiaoLing = personas.find((p) => p.name === "小灵");
   const otherPersonas = personas.filter((p) => p.name !== "小灵");
@@ -244,6 +282,21 @@ export function ChatView({
               </p>
             </div>
           </>
+        )}
+        {/* Save to diary — visible when conversation has content */}
+        {messages.length >= 2 && !streaming && conversationId && (
+          <button
+            onClick={handleSaveToDiary}
+            disabled={summarizing}
+            className="w-8 h-8 rounded-full flex items-center justify-center text-sm bg-surface-sunken active:scale-90 transition disabled:opacity-50 shrink-0"
+            title="保存为日记"
+          >
+            {summarizing ? (
+              <div className="w-4 h-4 border-2 border-lavender border-t-transparent rounded-full animate-spin" />
+            ) : (
+              <span className="text-base">📝</span>
+            )}
+          </button>
         )}
         {/* Persona switcher — only for new conversations */}
         {!isResumed && (
@@ -358,6 +411,16 @@ export function ChatView({
           type="chat"
           status={trialStatus ?? undefined}
           onClose={() => setShowTrialLimit(false)}
+        />
+      )}
+
+      {saveDiary && conversationId && (
+        <SaveToDiarySheet
+          summary={saveDiary.summary}
+          suggestedMood={saveDiary.mood}
+          conversationId={conversationId}
+          onSaved={() => setSaveDiary(null)}
+          onClose={() => setSaveDiary(null)}
         />
       )}
     </div>

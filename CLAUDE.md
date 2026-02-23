@@ -12,7 +12,7 @@ app/ - Next.js App Router (pages + API routes)
   (main)/checkin/ - Daily check-in (mood, gratitude, streak, calendar heatmap)
   (main)/profile/ - User profile (account info, diary export, logout, account deletion)
   (main)/insights/ - Data insights (mood distribution, writing stats, activity heatmap)
-  api/diary/ - Diary CRUD + auto-vectorization (route.ts + [id]/route.ts)
+  api/diary/ - Diary CRUD + auto-vectorization (route.ts + [id]/route.ts + from-chat/route.ts)
   api/chat/ - Streaming AI chat with RAG pipeline + conversations CRUD
   api/checkin/ - Daily check-in (GET today+streak, POST create)
   api/insights/ - Aggregated stats (mood trends, word counts, activity)
@@ -24,7 +24,7 @@ app/ - Next.js App Router (pages + API routes)
   cards/ - Card generation + sharing page
 components/ - React components
   ui/ - 11 components: Button, Input, Textarea, Tag, Avatar, Badge, MoodSelector, DiaryCard, MessageBubble, PersonaCard, StatCard
-  chat/ - ChatView component (shared chat UI with streaming + personas + trial limits)
+  chat/ - ChatView + SaveToDiarySheet (shared chat UI with streaming + personas + trial limits + save-to-diary)
   trial/ - Trial system UI (TrialWelcomeModal, TrialProgressBar, TrialLimitModal)
   cards/ - Shareable card components (SoulPortraitCard)
   analytics-provider.tsx - GA4 initialization + automatic page_view tracking on route change
@@ -107,6 +107,12 @@ Trial Activation → POST /api/activate (with trial-type invitation code) →
   3. User enters app with limits: 10 diaries, 20 chats
   4. API routes check limits before create (403 TRIAL_LIMIT on exceed)
   5. Frontend shows TrialProgressBar + TrialLimitModal on hit
+
+Chat → Diary → POST /api/diary/from-chat →
+  1. Fetch all messages for conversation (verify ownership)
+  2. AI summarizes conversation into first-person diary prose + mood
+  3. Client shows bottom sheet for review/edit
+  4. POST /api/diary with source='chat' + source_conversation_id
 
 Soul Portrait → POST /api/cards →
   1. Fetch all user diaries (limit 50)

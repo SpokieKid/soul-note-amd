@@ -82,6 +82,10 @@ END $$;
 CREATE INDEX IF NOT EXISTS diary_entries_user_written_idx
   ON diary_entries (user_id, written_at DESC);
 
+-- Link diary back to originating chat conversation (nullable)
+ALTER TABLE diary_entries
+  ADD COLUMN IF NOT EXISTS source_conversation_id uuid REFERENCES conversations(id) ON DELETE SET NULL;
+
 -- =============================================================
 -- checkins: Daily check-in records
 -- =============================================================

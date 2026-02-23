@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
   }
 
   const body = await request.json();
-  const { content, mood, tags, images, weather, location, source, written_at } = body;
+  const { content, mood, tags, images, weather, location, source, source_conversation_id, written_at } = body;
 
   if (!content || content.trim().length === 0) {
     return NextResponse.json({ error: "Content is required" }, { status: 400 });
@@ -67,6 +67,7 @@ export async function POST(request: NextRequest) {
       user_id: user.id,
       content: content.trim(),
       source: source || "app",
+      source_conversation_id: source_conversation_id || null,
       mood: mood || null,
       word_count: wordCount,
       tags: tags || [],
