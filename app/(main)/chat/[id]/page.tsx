@@ -38,10 +38,11 @@ export default function ChatDetailPage() {
       const json = await res.json();
       setMeta(json.data.conversation);
       setInitialMessages(
-        (json.data.messages || []).map((m: { id: string; role: "user" | "assistant"; content: string; referenced_diary_ids?: string[] }) => ({
+        (json.data.messages || []).map((m: { id: string; role: "user" | "assistant"; content: string; referencedDiaries?: { id: string; date: string }[] }) => ({
           id: m.id,
           role: m.role,
           content: m.content,
+          referencedDiaries: m.referencedDiaries,
         }))
       );
     } catch {
@@ -56,7 +57,8 @@ export default function ChatDetailPage() {
   }, [isNew, loadConversation]);
 
   function handleConversationCreated(newId: string) {
-    router.replace(`/chat/${newId}`, { scroll: false });
+    // Silent URL update — avoids Next.js re-render that kills streaming state
+    window.history.replaceState(null, "", `/chat/${newId}`);
   }
 
   if (loading) {

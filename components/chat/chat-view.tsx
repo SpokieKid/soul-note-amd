@@ -65,8 +65,8 @@ export function ChatView({
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
-  // Whether this is an existing conversation (persona locked)
-  const isResumed = !!initialConversationId;
+  // Frozen at mount — survives URL changes without re-triggering header shift
+  const [isResumed] = useState(!!initialConversationId);
 
   useEffect(() => {
     fetch("/api/persona")
@@ -284,24 +284,38 @@ export function ChatView({
             </div>
           </>
         )}
-        {/* Save to diary — visible when conversation has content */}
-        {messages.length >= 2 && !streaming && conversationId && (
+        {/* Save to diary — smoothly appears when conversation has content */}
+        <div
+          className={`transition-all duration-300 ease-out overflow-hidden shrink-0 ${
+            messages.length >= 2 && !streaming && conversationId
+              ? "opacity-100 max-w-[8rem]"
+              : "opacity-0 max-w-0"
+          }`}
+        >
           <button
             onClick={handleSaveToDiary}
             disabled={summarizing}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-sm bg-surface-sunken active:scale-90 transition disabled:opacity-50 shrink-0"
-            title="保存为日记"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-lavender/10 text-lavender whitespace-nowrap active:scale-95 transition-transform disabled:opacity-50"
           >
             {summarizing ? (
-              <div className="w-4 h-4 border-2 border-lavender border-t-transparent rounded-full animate-spin" />
+              <div className="w-3.5 h-3.5 border-2 border-lavender border-t-transparent rounded-full animate-spin" />
             ) : (
-              <span className="text-base">📝</span>
+              <>
+                <span>📝</span>
+                <span>记为日记</span>
+              </>
             )}
           </button>
-        )}
-        {/* Persona switcher — only for new conversations */}
+        </div>
+        {/* Persona switcher — smoothly collapses once conversation starts */}
         {!isResumed && (
-          <div className="flex gap-1 overflow-x-auto scrollbar-hide">
+          <div
+            className={`flex gap-1 scrollbar-hide transition-all duration-300 ease-out ${
+              conversationId
+                ? "opacity-0 max-w-0 overflow-hidden"
+                : "opacity-100 max-w-[200px] overflow-x-auto"
+            }`}
+          >
             {switcherPersonas.map((p) => (
               <button
                 key={p.id}
@@ -310,7 +324,7 @@ export function ChatView({
                   setMessages([]);
                   setConversationId(null);
                 }}
-                className={`w-8 h-8 rounded-full flex items-center justify-center text-sm transition ${
+                className={`w-8 h-8 rounded-full flex items-center justify-center text-sm shrink-0 transition ${
                   activePersona?.id === p.id
                     ? "bg-lavender/20 ring-2 ring-lavender"
                     : "bg-surface-sunken"
