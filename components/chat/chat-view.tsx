@@ -258,7 +258,7 @@ export function ChatView({
   const isXiaoLing = activePersona?.name === "小灵";
 
   return (
-    <div className="flex flex-col h-[calc(100dvh-4rem-var(--safe-area-bottom))] md:h-dvh">
+    <div className="flex flex-col h-dvh">
       {/* Header */}
       <div className="flex items-center gap-3 px-4 md:px-6 pt-[calc(var(--safe-area-top)+0.75rem)] md:pt-4 pb-3 bg-surface-raised/80 backdrop-blur-xl border-b border-surface-sunken">
         {onBack && (
@@ -390,7 +390,7 @@ export function ChatView({
       </div>
 
       {/* Input */}
-      <div className="border-t border-surface-sunken bg-surface-raised px-4 md:px-6 py-3 md:pb-4">
+      <div className="border-t border-surface-sunken bg-surface-raised px-4 md:px-6 py-3 pb-[calc(var(--safe-area-bottom)+0.75rem)] md:pb-4">
         {trialStatus?.plan === "trial" && trialStatus.chatsLimit - trialStatus.chatsUsed <= 5 && (
           <p className="text-[10px] text-peach text-center mb-1.5">
             还剩 {trialStatus.chatsLimit - trialStatus.chatsUsed} 次和小灵对话
