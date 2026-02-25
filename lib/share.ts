@@ -1,6 +1,6 @@
 /**
  * [INPUT]: Depends on lib/card-generator
- * [OUTPUT]: Exports shareToXiaohongshu(), generateDiaryCaption(), generateSoulPortraitCaption()
+ * [OUTPUT]: Exports shareToXiaohongshu(), generateDiaryCaption(), generateSoulPortraitCaption(), generateSoulLetterCaption()
  * [POS]: Share flow utility for Xiaohongshu-optimized sharing
  * [PROTOCOL]: Update this header on changes, then check CLAUDE.md
  */
@@ -59,4 +59,17 @@ export function generateSoulPortraitCaption(diaryCount: number, oneLiner: string
 连续写了这么多天日记，终于解锁了完整灵魂画像
 
 #灵记 #AI日记 #灵魂画像 #情绪记录 #自我成长`;
+}
+
+/**
+ * Generate a Xiaohongshu caption for a Soul Letter referral card.
+ */
+export function generateSoulLetterCaption(insight: string): string {
+  return `有个在意我的人，送了我一封灵书
+
+「${insight}」
+
+这是来自小灵的灵魂洞察，打开灵记，开启属于你的灵魂日记
+
+#灵记 #灵书 #灵魂日记 #小灵 #自我成长`;
 }

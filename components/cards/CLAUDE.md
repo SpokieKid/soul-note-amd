@@ -8,6 +8,7 @@ All visual styles use **inline `style={{}}`** with hardcoded hex values — html
 
 - `soul-portrait.tsx`: SoulPortraitCard (375x500, 3:4) — AI-generated persona card from diary analysis
 - `diary-share-card.tsx`: DiaryShareCard (375x560, ~2:3) — single diary entry share card with light/dark theme
+- `soul-letter-card.tsx`: SoulLetterCard (375x500, 3:4) — referral invitation card with soul insight + poetic code
 
 ## Conventions
 

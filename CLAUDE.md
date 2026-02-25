@@ -10,7 +10,7 @@ app/ - Next.js App Router (pages + API routes)
   (main)/diary/ - Diary list + /new (editor) + /[id] (detail/edit/delete)
   (main)/chat/ - Conversation list (history) + /new (new chat) + /[id] (resume chat)
   (main)/checkin/ - Daily check-in (mood, gratitude, streak, calendar heatmap)
-  (main)/profile/ - User profile (account info, diary export, logout, account deletion)
+  (main)/profile/ - User profile (account info, Soul Letter referral, diary export, logout, account deletion)
   (main)/insights/ - Data insights (mood distribution, writing stats, activity heatmap)
   api/diary/ - Diary CRUD + auto-vectorization (route.ts + [id]/route.ts + from-chat/route.ts)
   api/chat/ - Streaming AI chat with RAG pipeline + conversations CRUD
@@ -18,15 +18,17 @@ app/ - Next.js App Router (pages + API routes)
   api/insights/ - Aggregated stats (mood trends, word counts, activity)
   api/persona/ - AI persona CRUD (presets + custom)
   api/profile/ - User profile (GET info, DELETE account) + /export (diary JSON download)
-  api/activate/ - Invitation code validation + profile activation (code's plan_type → trial or paid)
+  api/activate/ - Invitation code validation + profile activation (code's plan_type → trial/paid/referral_trial)
   api/trial/ - GET trial status (plan, diary/chat usage vs limits)
+  api/referral/ - Soul Letter referral system (POST generate, GET codes)
   api/cards/ - Soul portrait card data generation
   cards/ - Card generation + sharing page
+  letter/[code]/ - Public Soul Letter landing page for referral recipients
 components/ - React components
   ui/ - 11 components: Button, Input, Textarea, Tag, Avatar, Badge, MoodSelector, DiaryCard, MessageBubble, PersonaCard, StatCard
   chat/ - ChatView + SaveToDiarySheet (shared chat UI with streaming + personas + trial limits + save-to-diary)
   trial/ - Trial system UI (TrialWelcomeModal, TrialProgressBar, TrialLimitModal)
-  cards/ - Shareable card components (SoulPortraitCard)
+  cards/ - Shareable card components (SoulPortraitCard, SoulLetterCard)
   analytics-provider.tsx - GA4 initialization + automatic page_view tracking on route change
 lib/ - Core business logic
   supabase/client.ts - Browser-side Supabase client factory
@@ -35,7 +37,10 @@ lib/ - Core business logic
   supabase/schema.sql - Core database schema (tables + RLS + seed data + invitation codes)
   supabase/schema-vector.sql - pgvector setup (run AFTER enabling extension)
   supabase/schema-trial.sql - Trial system columns (profiles.plan + trial_chat_used)
-  trial.ts - Trial logic (limits, status check, usage tracking)
+  supabase/schema-referral.sql - Referral system (plan CHECK extension + referral_events + invitation_codes columns)
+  trial.ts - Trial logic (limits, status check, usage tracking) — handles trial/paid/referral_trial plans
+  referral-code.ts - Poetic invitation code generator (灵-XX-NN format)
+  soul-insight.ts - AI soul insight from diary mood patterns (privacy-safe)
   use-keyboard-height.ts - Reusable hook: visualViewport keyboard height detection (Android + iOS)
   openrouter.ts - OpenRouter API wrapper (chatCompletion + createEmbedding)
   embedding.ts - Vectorization pipeline (diary → pgvector)
@@ -120,6 +125,15 @@ Soul Portrait → POST /api/cards →
   2. Send to OpenRouter with analysis prompt
   3. Parse structured JSON (oneLiner, traits, piercingQuote)
   4. Client renders SoulPortraitCard → html-to-image → share
+
+Soul Letter (灵书) → POST /api/referral/generate →
+  1. Paid user gate + monthly limit check (5/month)
+  2. generateSoulInsight(): fetch recent moods → OpenRouter → poetic one-liner
+  3. generatePoeticCode(): random 灵-[4 chars]-[2 digits] code
+  4. INSERT invitation_codes (plan_type='referral_trial', expires_at=72h)
+  5. Client renders SoulLetterCard → html-to-image → share to WeChat/Xiaohongshu
+  6. Friend opens /letter/[code] → sees soul insight + code → signs up → activates
+  7. Activation sets plan='referral_trial' + referral_expires_at = now + 7 days
 ```
 
 ## Setup
@@ -129,5 +143,6 @@ Soul Portrait → POST /api/cards →
 3. Enable pgvector: Database → Extensions → search "vector" → Enable
 4. Run `lib/supabase/schema-vector.sql` in SQL Editor (embeddings)
 5. Run `lib/supabase/schema-trial.sql` in SQL Editor (trial system)
-6. Copy `.env.local.example` to `.env.local`, fill in keys
-7. `npm install && npm run dev`
+6. Run `lib/supabase/schema-referral.sql` in SQL Editor (referral system)
+7. Copy `.env.local.example` to `.env.local`, fill in keys
+8. `npm install && npm run dev`
