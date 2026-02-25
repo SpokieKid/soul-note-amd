@@ -1,8 +1,9 @@
 /**
  * [INPUT]: Depends on /api/diary/[id], components/ui (Button, Textarea, MoodSelector),
- *          components/cards/diary-share-card, lib/card-generator, lib/share, lib/native-bridge
- * [OUTPUT]: Diary detail page with view/edit/delete/share
- * [POS]: Single diary entry screen — read mode with edit toggle + share-as-image overlay
+ *          components/cards/diary-share-card, lib/card-generator, lib/share, lib/native-bridge,
+ *          lib/use-keyboard-height
+ * [OUTPUT]: Diary detail page with view + auto-save edit + delete + share
+ * [POS]: Single diary entry screen — read mode with edit toggle, edit mode mirrors diary/new UX
  * [PROTOCOL]: Update this header on changes, then check CLAUDE.md
  */
 "use client";
@@ -30,6 +31,14 @@ interface DiaryEntry {
 }
 
 type ShareStatus = "idle" | "saving" | "saved" | "error";
+type SaveStatus = "idle" | "saving" | "saved";
+
+const AUTO_SAVE_DELAY = 2000;
+
+function formatTime() {
+  const now = new Date();
+  return `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+}
 
 export default function DiaryDetailPage() {
   const router = useRouter();
@@ -39,7 +48,9 @@ export default function DiaryDetailPage() {
   const [editing, setEditing] = useState(false);
   const [content, setContent] = useState("");
   const [mood, setMood] = useState<MoodKey | null>(null);
-  const [saving, setSaving] = useState(false);
+  const [showMood, setShowMood] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
+  const [lastSavedAt, setLastSavedAt] = useState("");
   const [deleting, setDeleting] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
 
@@ -49,6 +60,38 @@ export default function DiaryDetailPage() {
   const [shareStatus, setShareStatus] = useState<ShareStatus>("idle");
   const cardRef = useRef<HTMLDivElement>(null);
   const keyboardHeight = useKeyboardHeight();
+
+  /* Auto-save refs */
+  const saveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const lastSavedRef = useRef({ content: "", mood: null as MoodKey | null });
+
+  /* Persist edit to server via PUT */
+  const saveToServer = useCallback(async (text: string, currentMood: MoodKey | null) => {
+    const trimmed = text.trim();
+    if (!trimmed) return false;
+    if (trimmed === lastSavedRef.current.content && currentMood === lastSavedRef.current.mood) return true;
+
+    setSaveStatus("saving");
+
+    try {
+      const res = await fetch(`/api/diary/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content: trimmed, mood: currentMood }),
+      });
+      if (!res.ok) { setSaveStatus("idle"); return false; }
+
+      const json = await res.json();
+      setEntry(json.data);
+      lastSavedRef.current = { content: trimmed, mood: currentMood };
+      setLastSavedAt(formatTime());
+      setSaveStatus("saved");
+      return true;
+    } catch {
+      setSaveStatus("idle");
+      return false;
+    }
+  }, [id]);
 
   const fetchEntry = useCallback(async () => {
     try {
@@ -72,32 +115,54 @@ export default function DiaryDetailPage() {
     fetchEntry().then(() => trackEvent("diary_view"));
   }, [fetchEntry]);
 
-  /* Warn on tab close when editing with unsaved changes */
+  /* Auto-save: debounced 2s PUT when content or mood changes in edit mode */
   useEffect(() => {
     if (!editing) return;
-    const hasChanges = content !== entry?.content || mood !== entry?.mood;
-    if (!hasChanges) return;
+    const trimmed = content.trim();
+    if (!trimmed) return;
+    if (trimmed === lastSavedRef.current.content && mood === lastSavedRef.current.mood) return;
+
+    clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => saveToServer(content, mood), AUTO_SAVE_DELAY);
+    return () => clearTimeout(saveTimer.current);
+  }, [editing, content, mood, saveToServer]);
+
+  /* Warn on browser/tab close when editing with unsaved changes */
+  useEffect(() => {
+    if (!editing) return;
+    const trimmed = content.trim();
+    if (trimmed === lastSavedRef.current.content && mood === lastSavedRef.current.mood) return;
     const handler = (e: BeforeUnloadEvent) => { e.preventDefault(); };
     window.addEventListener("beforeunload", handler);
     return () => window.removeEventListener("beforeunload", handler);
-  }, [editing, content, mood, entry]);
+  }, [editing, content, mood]);
 
-  async function save() {
-    setSaving(true);
-    try {
-      const res = await fetch(`/api/diary/${id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: content.trim(), mood }),
-      });
-      if (res.ok) {
-        const json = await res.json();
-        setEntry(json.data);
-        setEditing(false);
-      }
-    } finally {
-      setSaving(false);
+  function enterEditMode() {
+    lastSavedRef.current = { content: content.trim(), mood };
+    setSaveStatus("idle");
+    setEditing(true);
+  }
+
+  async function handleDone() {
+    clearTimeout(saveTimer.current);
+    const trimmed = content.trim();
+    if (trimmed !== lastSavedRef.current.content || mood !== lastSavedRef.current.mood) {
+      await saveToServer(content, mood);
     }
+    setEditing(false);
+    setShowMood(false);
+    setSaveStatus("idle");
+  }
+
+  async function handleBack() {
+    if (editing) {
+      clearTimeout(saveTimer.current);
+      const trimmed = content.trim();
+      if (trimmed !== lastSavedRef.current.content || mood !== lastSavedRef.current.mood) {
+        await saveToServer(content, mood);
+      }
+    }
+    router.back();
   }
 
   async function remove() {
@@ -198,31 +263,53 @@ export default function DiaryDetailPage() {
   return (
     <div className="min-h-dvh flex flex-col bg-cream">
       {/* Top Bar */}
-      <div className="flex items-center justify-between px-4 md:px-6 pt-[calc(var(--safe-area-top)+0.75rem)] md:pt-4 pb-2">
-        <button
-          onClick={() => router.back()}
-          className="text-ink-secondary text-sm active:opacity-60 transition"
-        >
-          ← 返回
-        </button>
-        <span className="text-xs text-ink-tertiary">
-          {dateStr} 周{weekDay} {timeStr}
-        </span>
-        {editing ? (
-          <Button size="sm" onClick={save} disabled={!content.trim() || saving}>
-            {saving ? "保存中..." : "保存"}
-          </Button>
-        ) : (
+      <div className="sticky top-0 z-10 bg-cream">
+        <div className="flex items-center justify-between px-4 md:px-6 pt-[calc(var(--safe-area-top)+0.75rem)] md:pt-4 pb-2">
           <button
-            onClick={() => setEditing(true)}
-            className="text-peach text-sm font-medium active:opacity-60 transition"
+            onClick={handleBack}
+            className="text-ink-secondary text-sm active:opacity-60 transition"
           >
-            编辑
+            ← 返回
           </button>
+          <span className="text-xs text-ink-tertiary">
+            {dateStr} 周{weekDay} {timeStr}
+          </span>
+          {editing ? (
+            <button
+              onClick={handleDone}
+              className="text-peach text-sm font-medium active:opacity-60 transition"
+            >
+              完成
+            </button>
+          ) : (
+            <button
+              onClick={enterEditMode}
+              className="text-peach text-sm font-medium active:opacity-60 transition"
+            >
+              编辑
+            </button>
+          )}
+        </div>
+
+        {/* Auto-save status banner — edit mode only */}
+        {editing && (
+          <div className="flex items-center justify-center gap-1.5 py-1.5 text-xs">
+            {saveStatus === "idle" && (
+              <span className="text-ink-tertiary">随时记录，自动保存</span>
+            )}
+            {saveStatus === "saving" && (
+              <span className="text-ink-tertiary">保存中...</span>
+            )}
+            {saveStatus === "saved" && (
+              <span className="text-mint transition-opacity duration-300">
+                已自动保存 {lastSavedAt}
+              </span>
+            )}
+          </div>
         )}
       </div>
 
-      {/* Mood badge */}
+      {/* Mood badge — view mode only */}
       {moodData && !editing && (
         <div className="px-4 md:px-6 mb-2">
           <span
@@ -235,20 +322,17 @@ export default function DiaryDetailPage() {
       )}
 
       {/* Content */}
-      <div className="flex-1 px-4 md:px-6 py-4" style={{ paddingBottom: editing && keyboardHeight ? keyboardHeight : undefined }}>
+      <div
+        className="flex-1 px-4 md:px-6 py-4"
+        style={{ paddingBottom: editing && keyboardHeight ? keyboardHeight : undefined }}
+      >
         {editing ? (
-          <div className="space-y-4">
-            <Textarea
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              className="text-lg min-h-[50vh]"
-              autoFocus
-            />
-            <div>
-              <p className="text-sm text-ink-secondary mb-2">心情</p>
-              <MoodSelector value={mood} onChange={setMood} size="sm" />
-            </div>
-          </div>
+          <Textarea
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
+            className="text-lg min-h-[50vh]"
+            autoFocus
+          />
         ) : (
           <p
             className="text-lg leading-relaxed whitespace-pre-wrap"
@@ -259,22 +343,42 @@ export default function DiaryDetailPage() {
         )}
       </div>
 
-      {/* Footer */}
+      {/* Bottom Toolbar */}
       <div className="border-t border-surface-sunken bg-surface-raised px-4 md:px-6 py-3 pb-[calc(var(--safe-area-bottom)+0.75rem)] md:pb-4">
         {editing ? (
-          <div className="flex items-center justify-between">
-            <button
-              onClick={() => {
-                setContent(entry.content);
-                setMood(entry.mood);
-                setEditing(false);
-              }}
-              className="text-sm text-ink-tertiary active:opacity-60 transition"
-            >
-              取消编辑
-            </button>
-            <span className="text-xs text-ink-tertiary">{content.length} 字</span>
-          </div>
+          showMood ? (
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-sm text-ink-secondary">选择心情</span>
+                <button
+                  onClick={() => setShowMood(false)}
+                  className="text-xs text-ink-tertiary"
+                >
+                  收起
+                </button>
+              </div>
+              <MoodSelector value={mood} onChange={setMood} size="sm" />
+            </div>
+          ) : (
+            <div className="flex items-center gap-4">
+              <button
+                onClick={() => setShowMood(true)}
+                className="flex items-center gap-1.5 text-sm text-ink-secondary active:opacity-60 transition"
+              >
+                {mood ? (
+                  <span className="text-lg">
+                    {MOODS.find((m) => m.key === mood)?.emoji}
+                  </span>
+                ) : (
+                  <span>😊</span>
+                )}
+                <span>心情</span>
+              </button>
+              <span className="text-xs text-ink-tertiary ml-auto">
+                {content.length} 字
+              </span>
+            </div>
+          )
         ) : (
           <div className="flex items-center justify-between">
             <span className="text-xs text-ink-tertiary">{entry.word_count} 字</span>
