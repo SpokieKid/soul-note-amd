@@ -25,6 +25,9 @@ export default function MainLayout({
 }) {
   const pathname = usePathname();
 
+  /* Hide bottom tab bar on immersive sub-pages (writing/detail screens) */
+  const hideTabBar = /^\/(diary|chat)\/.+/.test(pathname);
+
   return (
     <div className="min-h-dvh md:flex">
       <PWAInstallPrompt />
@@ -75,14 +78,14 @@ export default function MainLayout({
       </nav>
 
       {/* Main Content */}
-      <main className="flex-1 pb-[calc(4rem+var(--safe-area-bottom))] md:pb-0">
+      <main className={`flex-1 ${hideTabBar ? "" : "pb-[calc(4rem+var(--safe-area-bottom))]"} md:pb-0`}>
         <div className="max-w-2xl mx-auto">
           {children}
         </div>
       </main>
 
-      {/* Mobile Bottom Tab Bar — hidden on desktop */}
-      <nav className="fixed bottom-0 left-0 right-0 bg-surface-raised/80 backdrop-blur-xl border-t border-surface-sunken pb-[var(--safe-area-bottom)] md:hidden">
+      {/* Mobile Bottom Tab Bar — hidden on desktop + immersive sub-pages */}
+      <nav className={`fixed bottom-0 left-0 right-0 bg-surface-raised/80 backdrop-blur-xl border-t border-surface-sunken pb-[var(--safe-area-bottom)] md:hidden ${hideTabBar ? "hidden" : ""}`}>
         <div className="flex justify-around items-center h-16">
           {tabs.map((tab) => {
             const isActive =
