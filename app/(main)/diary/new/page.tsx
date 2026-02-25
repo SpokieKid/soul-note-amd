@@ -12,6 +12,7 @@ import { Textarea, MoodSelector, MOODS } from "@/components/ui";
 import type { MoodKey } from "@/components/ui";
 import { notifyDiaryWritten, haptic } from "@/lib/native-bridge";
 import { trackEvent } from "@/lib/analytics";
+import { useKeyboardHeight } from "@/lib/use-keyboard-height";
 import type { TrialStatus } from "@/lib/trial";
 import TrialLimitModal from "@/components/trial/TrialLimitModal";
 
@@ -39,6 +40,7 @@ export default function NewDiaryPage() {
   const lastSavedRef = useRef({ content: "", mood: null as MoodKey | null });
   const isCreatingRef = useRef(false);
   const router = useRouter();
+  const keyboardHeight = useKeyboardHeight();
 
   /* Persist to server: POST on first write, PUT on subsequent writes */
   const saveToServer = useCallback(async (text: string, currentMood: MoodKey | null) => {
@@ -192,7 +194,7 @@ export default function NewDiaryPage() {
       </div>
 
       {/* Editor */}
-      <div className="flex-1 px-4 md:px-6 py-4">
+      <div className="flex-1 px-4 md:px-6 py-4" style={{ paddingBottom: keyboardHeight || undefined }}>
         <Textarea
           ref={textareaRef}
           value={content}

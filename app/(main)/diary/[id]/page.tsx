@@ -17,6 +17,7 @@ import { generateDiaryCaption } from "@/lib/share";
 import { captureCardAsDataUrl } from "@/lib/card-generator";
 import { isNativeApp, shareCardNative, haptic } from "@/lib/native-bridge";
 import { trackEvent } from "@/lib/analytics";
+import { useKeyboardHeight } from "@/lib/use-keyboard-height";
 
 interface DiaryEntry {
   id: string;
@@ -47,6 +48,7 @@ export default function DiaryDetailPage() {
   const [shareTheme, setShareTheme] = useState<CardTheme>("light");
   const [shareStatus, setShareStatus] = useState<ShareStatus>("idle");
   const cardRef = useRef<HTMLDivElement>(null);
+  const keyboardHeight = useKeyboardHeight();
 
   const fetchEntry = useCallback(async () => {
     try {
@@ -233,7 +235,7 @@ export default function DiaryDetailPage() {
       )}
 
       {/* Content */}
-      <div className="flex-1 px-4 md:px-6 py-4">
+      <div className="flex-1 px-4 md:px-6 py-4" style={{ paddingBottom: editing && keyboardHeight ? keyboardHeight : undefined }}>
         {editing ? (
           <div className="space-y-4">
             <Textarea

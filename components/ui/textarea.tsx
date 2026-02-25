@@ -21,8 +21,10 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
       if (!el || !autoResize) return;
 
       const resize = () => {
+        const scrollY = window.scrollY;
         el.style.height = "auto";
         el.style.height = `${el.scrollHeight}px`;
+        window.scrollTo(0, scrollY);
       };
 
       resize();

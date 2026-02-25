@@ -36,6 +36,7 @@ lib/ - Core business logic
   supabase/schema-vector.sql - pgvector setup (run AFTER enabling extension)
   supabase/schema-trial.sql - Trial system columns (profiles.plan + trial_chat_used)
   trial.ts - Trial logic (limits, status check, usage tracking)
+  use-keyboard-height.ts - Reusable hook: visualViewport keyboard height detection (Android + iOS)
   openrouter.ts - OpenRouter API wrapper (chatCompletion + createEmbedding)
   embedding.ts - Vectorization pipeline (diary → pgvector)
   retrieval.ts - RAG retrieval (pgvector similarity search)
