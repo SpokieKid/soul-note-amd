@@ -39,7 +39,7 @@ interface ReferralInfo {
 type LetterStatus = "idle" | "generating" | "ready" | "saving" | "sharing";
 
 function buildInviteMessage(code: string): string {
-  return `我在灵记写日记，小灵帮我看见了自己没注意到的情绪。推荐给你，也和自己的日记聊聊。\n邀请码：${code}\nLingji.One`;
+  return `我在灵记写日记，小灵帮我看见了自己没注意到的情绪。推荐给你，也和自己的日记聊聊。\n\n邀请码：${code}\n\n浏览器输入 LingJi.One，开始聊聊`;
 }
 
 export default function ProfilePage() {

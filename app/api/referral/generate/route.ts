@@ -31,7 +31,7 @@ export async function POST() {
 
   if (!profile || profile.plan !== "paid") {
     return NextResponse.json(
-      { error: "仅付费用户可以生成灵书" },
+      { error: "仅付费用户可以生成灵签" },
       { status: 403 }
     );
   }
@@ -54,7 +54,7 @@ export async function POST() {
   const remaining = Math.min(MONTHLY_LIMIT + (monthChanged ? Math.min(used, MAX_ROLLOVER - MONTHLY_LIMIT) : 0), MAX_ROLLOVER) - used;
   if (remaining <= 0) {
     return NextResponse.json(
-      { error: "本月灵书额度已用完，下月将刷新", limit: MONTHLY_LIMIT },
+      { error: "本月灵签额度已用完，下月将刷新", limit: MONTHLY_LIMIT },
       { status: 429 }
     );
   }
@@ -67,6 +67,7 @@ export async function POST() {
 
   let codeRow: { id: string } | null = null;
   let code = "";
+  let lastInsertErr: unknown = null;
 
   for (let attempt = 0; attempt < 5; attempt++) {
     code = generatePoeticCode();
@@ -87,11 +88,16 @@ export async function POST() {
       codeRow = data;
       break;
     }
-    // UNIQUE violation → retry with new code
+    lastInsertErr = insertErr;
+    console.error(`[referral/generate] insert attempt ${attempt + 1} failed:`, insertErr);
   }
 
   if (!codeRow) {
-    return NextResponse.json({ error: "Failed to create code" }, { status: 500 });
+    console.error("[referral/generate] all insert attempts failed. Last error:", lastInsertErr);
+    return NextResponse.json(
+      { error: "Failed to create code", detail: String(lastInsertErr) },
+      { status: 500 }
+    );
   }
 
   // Track event
