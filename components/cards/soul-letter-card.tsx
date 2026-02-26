@@ -108,10 +108,18 @@ export function SoulLetterCard({ data }: SoulLetterCardProps) {
           </p>
         </div>
 
+        {/* URL guide */}
+        <p
+          className="text-center"
+          style={{ fontSize: 12, color: "#9B7AFF", marginTop: 10, letterSpacing: "0.02em" }}
+        >
+          浏览器中输入 LingJi.One，遇见小灵
+        </p>
+
         {/* Subtitle */}
         <p
           className="text-center"
-          style={{ fontSize: 11, color: "#C4BAB2", marginTop: 8 }}
+          style={{ fontSize: 11, color: "#C4BAB2", marginTop: 4 }}
         >
           来自一位在意你的人
         </p>
