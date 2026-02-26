@@ -14,6 +14,7 @@ const MAX_ROLLOVER = 10;
 const EXPIRY_HOURS = 72;
 
 export async function POST() {
+  try {
   const supabase = await createServerClient();
   const { data: { user } } = await supabase.auth.getUser();
 
@@ -61,43 +62,35 @@ export async function POST() {
   // Generate soul insight
   const insight = await generateSoulInsight(supabase, user.id);
 
-  // Generate unique poetic code (retry on collision)
-  let code = "";
-  for (let attempt = 0; attempt < 5; attempt++) {
-    const candidate = generatePoeticCode();
-    const { data: existing } = await supabase
-      .from("invitation_codes")
-      .select("id")
-      .eq("code", candidate)
-      .maybeSingle();
-
-    if (!existing) {
-      code = candidate;
-      break;
-    }
-  }
-
-  if (!code) {
-    return NextResponse.json({ error: "Code generation failed" }, { status: 500 });
-  }
-
+  // Generate unique poetic code (retry on UNIQUE constraint collision)
   const expiresAt = new Date(Date.now() + EXPIRY_HOURS * 60 * 60 * 1000).toISOString();
 
-  // Insert invitation code
-  const { data: codeRow, error: insertErr } = await supabase
-    .from("invitation_codes")
-    .insert({
-      code,
-      max_uses: 1,
-      plan_type: "referral_trial",
-      generated_by: user.id,
-      soul_insight: insight,
-      expires_at: expiresAt,
-    })
-    .select("id")
-    .single();
+  let codeRow: { id: string } | null = null;
+  let code = "";
 
-  if (insertErr || !codeRow) {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    code = generatePoeticCode();
+    const { data, error: insertErr } = await supabase
+      .from("invitation_codes")
+      .insert({
+        code,
+        max_uses: 1,
+        plan_type: "referral_trial",
+        generated_by: user.id,
+        soul_insight: insight,
+        expires_at: expiresAt,
+      })
+      .select("id")
+      .single();
+
+    if (!insertErr && data) {
+      codeRow = data;
+      break;
+    }
+    // UNIQUE violation → retry with new code
+  }
+
+  if (!codeRow) {
     return NextResponse.json({ error: "Failed to create code" }, { status: 500 });
   }
 
@@ -120,4 +113,12 @@ export async function POST() {
     expiresAt,
     remaining: remaining - 1,
   });
+
+  } catch (err) {
+    console.error("[referral/generate]", err);
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Internal error" },
+      { status: 500 }
+    );
+  }
 }

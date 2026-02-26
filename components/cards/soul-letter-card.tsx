@@ -60,7 +60,7 @@ export function SoulLetterCard({ data }: SoulLetterCardProps) {
             className="tracking-[0.3em]"
             style={{ fontSize: 12, color: "#B5AFA7" }}
           >
-            ✦ 一封灵书 ✦
+            ✦ 一张灵签 ✦
           </p>
         </div>
 
@@ -94,7 +94,7 @@ export function SoulLetterCard({ data }: SoulLetterCardProps) {
         {/* Invitation code */}
         <div className="text-center mb-3">
           <p style={{ fontSize: 11, color: "#B5AFA7", marginBottom: 6 }}>
-            灵书邀请码
+            灵签邀请码
           </p>
           <p
             style={{

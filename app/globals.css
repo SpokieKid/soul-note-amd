@@ -98,6 +98,11 @@ img {
   to { opacity: 1; }
 }
 
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 /* PWA standalone mode: hide browser chrome */
 @media all and (display-mode: standalone) {
   body {

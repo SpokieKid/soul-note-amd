@@ -1,11 +1,11 @@
 # api/referral/
 > L2 | Parent: /CLAUDE.md
 
-Soul Letter (灵书) referral system — paid users generate personalized invitation cards for friends.
+灵签 (Soul Token) referral system — paid users generate personalized invitation cards for friends.
 
 ## Member List
 
-- `generate/route.ts`: POST — create Soul Letter (poetic code + soul insight), 5/month limit, 72h expiry
+- `generate/route.ts`: POST — create 灵签 (poetic code + soul insight), 5/month limit, 72h expiry
 - `codes/route.ts`: GET — list user's referral codes with status (active/redeemed/expired) + monthly usage
 
 ## Data Flow

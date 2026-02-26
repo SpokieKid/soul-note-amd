@@ -126,7 +126,7 @@ Soul Portrait → POST /api/cards →
   3. Parse structured JSON (oneLiner, traits, piercingQuote)
   4. Client renders SoulPortraitCard → html-to-image → share
 
-Soul Letter (灵书) → POST /api/referral/generate →
+灵签 (Soul Token) → POST /api/referral/generate →
   1. Paid user gate + monthly limit check (5/month)
   2. generateSoulInsight(): fetch recent moods → OpenRouter → poetic one-liner
   3. generatePoeticCode(): random 灵-[4 chars]-[2 digits] code

@@ -39,6 +39,28 @@ DO $$ BEGIN
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
 
+-- RLS: users can insert their own referral events
+DO $$ BEGIN
+  CREATE POLICY "Users can insert own referral events"
+    ON referral_events FOR INSERT WITH CHECK (auth.uid() = referrer_id);
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+
+-- 5. RLS policies on invitation_codes for referral code generation
+-- Users can read codes they generated (for listing in profile)
+DO $$ BEGIN
+  CREATE POLICY "Users can view own generated codes"
+    ON invitation_codes FOR SELECT USING (auth.uid() = generated_by);
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+
+-- Users can insert referral codes (generated_by must be self)
+DO $$ BEGIN
+  CREATE POLICY "Users can insert referral codes"
+    ON invitation_codes FOR INSERT WITH CHECK (auth.uid() = generated_by);
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+
 CREATE INDEX IF NOT EXISTS idx_referral_events_referrer
   ON referral_events(referrer_id);
 CREATE INDEX IF NOT EXISTS idx_invitation_codes_generated_by

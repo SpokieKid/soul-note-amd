@@ -23,7 +23,7 @@ export default async function SoulLetterPage({ params }: PageProps) {
     .maybeSingle();
 
   if (!codeRow) {
-    return <LetterShell title="找不到这封灵书" subtitle="链接可能有误，请检查后重试" />;
+    return <LetterShell title="找不到这封灵签" subtitle="链接可能有误，请检查后重试" />;
   }
 
   const now = new Date();
@@ -31,18 +31,18 @@ export default async function SoulLetterPage({ params }: PageProps) {
   const redeemed = codeRow.used_count >= codeRow.max_uses;
 
   if (redeemed) {
-    return <LetterShell title="这封灵书已被领取" subtitle="每封灵书只能使用一次" />;
+    return <LetterShell title="这封灵签已被领取" subtitle="每封灵签只能使用一次" />;
   }
 
   if (expired) {
-    return <LetterShell title="这封灵书已过期" subtitle="灵书的有效期为 72 小时" />;
+    return <LetterShell title="这封灵签已过期" subtitle="灵签的有效期为 72 小时" />;
   }
 
   return (
     <div className="min-h-dvh flex flex-col items-center justify-center px-6 bg-gradient-to-b from-[#F8F0FF] via-[#FFFDF7] to-[#FFF5F0]">
       {/* Decorative header */}
       <p className="text-xs tracking-[0.3em] text-[#B5AFA7] mb-6">
-        ✦ 一封灵书 ✦
+        ✦ 一张灵签 ✦
       </p>
 
       {/* Soul insight */}
@@ -68,7 +68,7 @@ export default async function SoulLetterPage({ params }: PageProps) {
 
       {/* Invitation code */}
       <div className="mt-8 text-center">
-        <p className="text-xs text-[#B5AFA7] mb-2">你的灵书邀请码</p>
+        <p className="text-xs text-[#B5AFA7] mb-2">你的灵签邀请码</p>
         <p
           className="text-lg font-semibold tracking-wider"
           style={{ color: "#9B7AFF", fontFamily: "var(--font-display)" }}
