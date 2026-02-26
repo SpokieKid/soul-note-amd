@@ -9,12 +9,11 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
-import { useRouter } from "next/navigation";
 import { createBrowserClient } from "@/lib/supabase/client";
 import { Button, Avatar } from "@/components/ui";
 import { SoulLetterCard, SoulLetterData } from "@/components/cards/soul-letter-card";
 import { captureCardAsDataUrl, captureCard, saveToGallery } from "@/lib/card-generator";
-import { isNativeApp, shareCardNative, haptic } from "@/lib/native-bridge";
+import { isNativeApp, shareCardNative, haptic, notifyAuthStateChanged } from "@/lib/native-bridge";
 import { trackEvent } from "@/lib/analytics";
 
 interface ProfileData {
@@ -42,10 +41,10 @@ function buildInviteMessage(code: string): string {
 }
 
 export default function ProfilePage() {
-  const router = useRouter();
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [plan, setPlan] = useState<string>("trial");
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
@@ -70,18 +69,41 @@ export default function ProfilePage() {
     setTimeout(() => setToast(null), 2000);
   }, []);
 
-  useEffect(() => {
-    Promise.all([
-      fetch("/api/profile").then((r) => r.json()),
-      fetch("/api/trial").then((r) => r.json()),
-    ])
-      .then(([profileJson, trialJson]) => {
-        setProfile(profileJson.data);
-        setPlan(trialJson.plan || "trial");
-      })
-      .catch(() => {})
-      .finally(() => setLoading(false));
+  const loadProfile = useCallback(async () => {
+    setLoading(true);
+    setLoadError(false);
+
+    try {
+      // Sync auth state to native before fetching
+      if (isNativeApp()) {
+        const { data: { session } } = await createBrowserClient().auth.getSession();
+        notifyAuthStateChanged(session?.user?.id ?? null, session?.access_token ?? null);
+      }
+
+      const [profileRes, trialRes] = await Promise.all([
+        fetch("/api/profile"),
+        fetch("/api/trial"),
+      ]);
+
+      if (!profileRes.ok) {
+        setLoadError(true);
+        return;
+      }
+
+      const [profileJson, trialJson] = await Promise.all([
+        profileRes.json(),
+        trialRes.json(),
+      ]);
+      setProfile(profileJson.data);
+      setPlan(trialJson.plan || "trial");
+    } catch {
+      setLoadError(true);
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => { loadProfile(); }, [loadProfile]);
 
   // Load referral codes for all activated users
   useEffect(() => {
@@ -206,7 +228,9 @@ export default function ProfilePage() {
     setLoggingOut(true);
     const supabase = createBrowserClient();
     await supabase.auth.signOut();
-    router.replace("/login");
+    notifyAuthStateChanged(null, null);
+    // Full page reload to clear WKWebView cookie state
+    window.location.href = "/login";
   }
 
   async function handleDelete() {
@@ -219,7 +243,8 @@ export default function ProfilePage() {
       }
       const supabase = createBrowserClient();
       await supabase.auth.signOut();
-      router.replace("/login");
+      notifyAuthStateChanged(null, null);
+      window.location.href = "/login";
     } catch {
       setDeleting(false);
     }
@@ -229,6 +254,15 @@ export default function ProfilePage() {
     return (
       <div className="flex items-center justify-center min-h-dvh">
         <div className="w-8 h-8 border-2 border-peach border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-dvh gap-4 px-6">
+        <p className="text-ink-secondary text-sm">加载失败，请重试</p>
+        <Button size="sm" onClick={loadProfile}>重新加载</Button>
       </div>
     );
   }
