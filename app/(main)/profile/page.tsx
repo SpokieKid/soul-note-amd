@@ -1,8 +1,8 @@
 /**
  * [INPUT]: Depends on /api/profile, /api/profile/export, /api/referral/generate, /api/referral/codes, /api/trial,
- *          lib/supabase/client, lib/card-generator, lib/share, lib/native-bridge, lib/analytics,
+ *          lib/supabase/client, lib/card-generator, lib/native-bridge, lib/analytics,
  *          components/ui (Button, Avatar), components/cards/soul-letter-card
- * [OUTPUT]: Profile page with account info, 灵签 referral section (paid), diary export, logout, account deletion
+ * [OUTPUT]: Profile page with account info, 灵签 referral section (all activated users), diary export, logout, account deletion
  * [POS]: "我的" tab — user account management, referral distribution, and data portability
  * [PROTOCOL]: Update this header on changes, then check CLAUDE.md
  */
@@ -13,7 +13,6 @@ import { useRouter } from "next/navigation";
 import { createBrowserClient } from "@/lib/supabase/client";
 import { Button, Avatar } from "@/components/ui";
 import { SoulLetterCard, SoulLetterData } from "@/components/cards/soul-letter-card";
-import { shareToXiaohongshu, generateSoulLetterCaption } from "@/lib/share";
 import { captureCardAsDataUrl, captureCard, saveToGallery } from "@/lib/card-generator";
 import { isNativeApp, shareCardNative, haptic } from "@/lib/native-bridge";
 import { trackEvent } from "@/lib/analytics";
@@ -36,7 +35,7 @@ interface ReferralInfo {
   monthly: { used: number; limit: number; remaining: number };
 }
 
-type LetterStatus = "idle" | "generating" | "ready" | "saving" | "sharing";
+type LetterStatus = "idle" | "generating" | "ready" | "saving";
 
 function buildInviteMessage(code: string): string {
   return `我在灵记写日记，小灵帮我看见了自己没注意到的情绪。推荐给你，也和自己的日记聊聊。\n\n邀请码：${code}\n\n浏览器输入 LingJi.One，开始聊聊`;
@@ -84,9 +83,9 @@ export default function ProfilePage() {
       .finally(() => setLoading(false));
   }, []);
 
-  // Load referral codes for paid users
+  // Load referral codes for all activated users
   useEffect(() => {
-    if (plan !== "paid") return;
+    if (!["trial", "paid", "referral_trial"].includes(plan)) return;
     fetch("/api/referral/codes")
       .then((r) => r.json())
       .then((json) => setReferral(json))
@@ -141,31 +140,6 @@ export default function ProfilePage() {
       showToast("图片已保存");
     } catch {
       showToast("保存失败，请重试");
-    }
-    setLetterStatus("ready");
-  }
-
-  async function shareLetter() {
-    if (!cardRef.current || !letterData) return;
-    setLetterStatus("sharing");
-    const caption = generateSoulLetterCaption(letterData.insight);
-
-    try {
-      if (isNativeApp()) {
-        const dataUrl = await captureCardAsDataUrl(cardRef.current);
-        shareCardNative(dataUrl, caption);
-        haptic("success");
-      } else {
-        await shareToXiaohongshu({
-          cardElement: cardRef.current,
-          caption,
-          filename: "lingji-lingqian.png",
-        });
-      }
-      trackEvent("soul_letter_share");
-      showToast("图片已保存，文案已复制");
-    } catch {
-      // Share failed silently
     }
     setLetterStatus("ready");
   }
@@ -267,8 +241,8 @@ export default function ProfilePage() {
       })
     : "";
 
-  const isPaid = plan === "paid";
-  const isBusy = letterStatus === "saving" || letterStatus === "sharing";
+  const canRefer = ["trial", "paid", "referral_trial"].includes(plan);
+  const isBusy = letterStatus === "saving";
 
   return (
     <div className="px-4 md:px-6 pt-[calc(var(--safe-area-top)+1rem)] md:pt-8 pb-8 space-y-6">
@@ -298,7 +272,7 @@ export default function ProfilePage() {
       </section>
 
       {/* 灵签 Section — paid users only */}
-      {isPaid && (
+      {canRefer && (
         <section className="bg-surface-raised rounded-[var(--radius-xl)] shadow-[var(--shadow-sm)] overflow-hidden">
           {/* Section header */}
           <div className="px-5 py-4 flex items-center justify-between">
@@ -306,7 +280,7 @@ export default function ProfilePage() {
               <span className="text-lg">🎋</span>
               <div>
                 <p className="text-sm font-medium text-ink">灵签</p>
-                <p className="text-[11px] text-ink-tertiary">分享给在意的人</p>
+                <p className="text-[11px] text-ink-tertiary">好友可免费体验 7 天完整版</p>
               </div>
             </div>
             {referral && (
@@ -363,26 +337,7 @@ export default function ProfilePage() {
                   {letterStatus === "saving" ? "保存中..." : "保存图片"}
                 </Button>
 
-                {/* Secondary actions */}
-                <div className="flex items-center justify-center gap-4 text-sm">
-                  <button
-                    onClick={() => { setLetterStatus("idle"); setLetterData(null); }}
-                    className="text-ink-secondary hover:text-ink transition"
-                    disabled={isBusy}
-                  >
-                    重新生成
-                  </button>
-                  <span className="text-ink-tertiary">·</span>
-                  <button
-                    onClick={shareLetter}
-                    className="text-ink-secondary hover:text-ink transition"
-                    disabled={isBusy}
-                  >
-                    {letterStatus === "sharing" ? "分享中..." : "分享到小红书"}
-                  </button>
-                </div>
-
-                {/* Tappable code line — copies invite message */}
+                {/* Copy invite message */}
                 <button
                   onClick={() => copyInviteMessage(letterData.code)}
                   className="w-full flex items-center justify-center gap-2 py-2.5 rounded-[var(--radius-md)] bg-surface-sunken active:bg-surface-sunken/80 transition"
@@ -394,6 +349,16 @@ export default function ProfilePage() {
                   </svg>
                   <span className="text-[11px] text-ink-tertiary">复制邀请信息</span>
                 </button>
+
+                {/* Regenerate */}
+                <button
+                  onClick={() => { setLetterStatus("idle"); setLetterData(null); }}
+                  className="w-full text-center text-sm text-ink-secondary hover:text-ink transition"
+                  disabled={isBusy}
+                >
+                  重新生成
+                </button>
+
                 <p className="text-[10px] text-ink-tertiary text-center">72小时内有效</p>
               </div>
             )}

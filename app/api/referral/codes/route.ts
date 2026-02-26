@@ -19,6 +19,7 @@ export async function GET() {
     .from("invitation_codes")
     .select("id, code, soul_insight, used_count, max_uses, expires_at, created_at")
     .eq("generated_by", user.id)
+    .eq("plan_type", "referral_trial")
     .order("created_at", { ascending: false })
     .limit(20);
 

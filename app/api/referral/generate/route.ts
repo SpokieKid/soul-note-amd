@@ -22,16 +22,16 @@ export async function POST() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  // Must be paid user
+  // Must be activated user (trial, paid, or referral_trial)
   const { data: profile } = await supabase
     .from("profiles")
     .select("plan, monthly_letters_generated, monthly_letters_reset_at")
     .eq("id", user.id)
     .single();
 
-  if (!profile || profile.plan !== "paid") {
+  if (!profile || !["trial", "paid", "referral_trial"].includes(profile.plan)) {
     return NextResponse.json(
-      { error: "仅付费用户可以生成灵签" },
+      { error: "请先激活账号" },
       { status: 403 }
     );
   }
