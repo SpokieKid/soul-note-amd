@@ -12,7 +12,7 @@ export async function GET() {
   const { data: { user } } = await supabase.auth.getUser();
 
   if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: "请先登录" }, { status: 401 });
   }
 
   // Get today's date range (UTC-based, adjust for user timezone later)
@@ -72,7 +72,7 @@ export async function POST(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser();
 
   if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: "请先登录" }, { status: 401 });
   }
 
   const body = await request.json();
@@ -92,7 +92,7 @@ export async function POST(request: NextRequest) {
 
   if (existing) {
     return NextResponse.json(
-      { error: "Already checked in today" },
+      { error: "今天已经签到过了" },
       { status: 409 }
     );
   }

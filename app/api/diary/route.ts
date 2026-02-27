@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser();
 
   if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: "请先登录" }, { status: 401 });
   }
 
   const { searchParams } = request.nextUrl;
@@ -40,14 +40,14 @@ export async function POST(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser();
 
   if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: "请先登录" }, { status: 401 });
   }
 
   const body = await request.json();
   const { content, mood, tags, images, weather, location, source, source_conversation_id, written_at } = body;
 
   if (!content || content.trim().length === 0) {
-    return NextResponse.json({ error: "Content is required" }, { status: 400 });
+    return NextResponse.json({ error: "请输入日记内容" }, { status: 400 });
   }
 
   // Trial limit check

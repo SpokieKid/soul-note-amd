@@ -19,7 +19,7 @@ export async function POST() {
   const { data: { user } } = await supabase.auth.getUser();
 
   if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: "请先登录" }, { status: 401 });
   }
 
   // Must be activated user (trial, paid, or referral_trial)
@@ -95,7 +95,7 @@ export async function POST() {
   if (!codeRow) {
     console.error("[referral/generate] all insert attempts failed. Last error:", lastInsertErr);
     return NextResponse.json(
-      { error: "Failed to create code", detail: String(lastInsertErr) },
+      { error: "生成灵签失败，请稍后再试", detail: String(lastInsertErr) },
       { status: 500 }
     );
   }
@@ -123,7 +123,7 @@ export async function POST() {
   } catch (err) {
     console.error("[referral/generate]", err);
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Internal error" },
+      { error: "生成灵签失败，请稍后再试" },
       { status: 500 }
     );
   }

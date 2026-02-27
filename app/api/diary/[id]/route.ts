@@ -17,7 +17,7 @@ export async function GET(
   const { data: { user } } = await supabase.auth.getUser();
 
   if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: "请先登录" }, { status: 401 });
   }
 
   const { data, error } = await supabase
@@ -43,7 +43,7 @@ export async function PUT(
   const { data: { user } } = await supabase.auth.getUser();
 
   if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: "请先登录" }, { status: 401 });
   }
 
   const body = await request.json();
@@ -94,7 +94,7 @@ export async function PATCH(
   const { data: { user } } = await supabase.auth.getUser();
 
   if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: "请先登录" }, { status: 401 });
   }
 
   const { data, error } = await supabase
@@ -105,7 +105,7 @@ export async function PATCH(
     .single();
 
   if (error || !data) {
-    return NextResponse.json({ error: "Diary not found" }, { status: 404 });
+    return NextResponse.json({ error: "找不到这篇日记" }, { status: 404 });
   }
 
   try {
@@ -113,7 +113,7 @@ export async function PATCH(
     return NextResponse.json({ is_embedded: true });
   } catch (err) {
     console.error("Re-embed failed:", err);
-    return NextResponse.json({ error: "Embedding failed" }, { status: 500 });
+    return NextResponse.json({ error: "向量化失败" }, { status: 500 });
   }
 }
 
@@ -126,7 +126,7 @@ export async function DELETE(
   const { data: { user } } = await supabase.auth.getUser();
 
   if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: "请先登录" }, { status: 401 });
   }
 
   const { error } = await supabase

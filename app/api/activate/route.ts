@@ -12,12 +12,12 @@ export async function POST(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser();
 
   if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: "请先登录" }, { status: 401 });
   }
 
   const { code } = await request.json();
   if (!code || typeof code !== "string") {
-    return NextResponse.json({ error: "Missing invitation code" }, { status: 400 });
+    return NextResponse.json({ error: "请输入邀请码" }, { status: 400 });
   }
 
   const trimmed = code.trim().toUpperCase();
@@ -30,21 +30,26 @@ export async function POST(request: NextRequest) {
     .single();
 
   if (profile?.is_activated) {
-    return NextResponse.json({ error: "Already activated" }, { status: 409 });
+    return NextResponse.json({ error: "账号已激活，无需重复操作" }, { status: 409 });
   }
 
-  // Pre-check: if code has expires_at, validate before redeem
+  // Pre-check: code existence, expiry, and usage before atomic redeem
   const { data: preCheck } = await supabase
     .from("invitation_codes")
-    .select("expires_at")
+    .select("expires_at, max_uses, used_count, is_active")
     .eq("code", trimmed)
     .maybeSingle();
 
-  if (preCheck?.expires_at && new Date(preCheck.expires_at) <= new Date()) {
-    return NextResponse.json(
-      { error: "这封灵书已过期" },
-      { status: 422 }
-    );
+  if (!preCheck) {
+    return NextResponse.json({ error: "邀请码不存在，请检查后重试" }, { status: 422 });
+  }
+
+  if (!preCheck.is_active || preCheck.used_count >= preCheck.max_uses) {
+    return NextResponse.json({ error: "该邀请码已被使用" }, { status: 422 });
+  }
+
+  if (preCheck.expires_at && new Date(preCheck.expires_at) <= new Date()) {
+    return NextResponse.json({ error: "该邀请码已过期" }, { status: 422 });
   }
 
   // Validate code — atomic redeem via RPC
@@ -52,10 +57,7 @@ export async function POST(request: NextRequest) {
     .rpc("redeem_invitation_code", { p_code: trimmed, p_user_id: user.id });
 
   if (codeError || !updated) {
-    return NextResponse.json(
-      { error: "Invalid or exhausted invitation code" },
-      { status: 422 }
-    );
+    return NextResponse.json({ error: "邀请码兑换失败，请稍后再试" }, { status: 422 });
   }
 
   // Read the code's plan_type to determine user's plan

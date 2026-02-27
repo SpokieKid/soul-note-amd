@@ -28,13 +28,13 @@ export async function POST(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser();
 
   if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: "请先登录" }, { status: 401 });
   }
 
   const { conversationId } = await request.json();
 
   if (!conversationId) {
-    return NextResponse.json({ error: "conversationId is required" }, { status: 400 });
+    return NextResponse.json({ error: "缺少对话ID" }, { status: 400 });
   }
 
   // Fail fast: check diary limit before making AI call
@@ -55,7 +55,7 @@ export async function POST(request: NextRequest) {
     .single();
 
   if (!conversation) {
-    return NextResponse.json({ error: "Conversation not found" }, { status: 404 });
+    return NextResponse.json({ error: "找不到这个对话" }, { status: 404 });
   }
 
   const { data: messages } = await supabase
@@ -65,7 +65,7 @@ export async function POST(request: NextRequest) {
     .order("created_at", { ascending: true });
 
   if (!messages || messages.length < 2) {
-    return NextResponse.json({ error: "Not enough messages to summarize" }, { status: 400 });
+    return NextResponse.json({ error: "消息太少，无法生成日记" }, { status: 400 });
   }
 
   // Build conversation transcript for AI
@@ -99,6 +99,6 @@ export async function POST(request: NextRequest) {
     });
   } catch (err) {
     console.error("[from-chat] summarization failed:", err);
-    return NextResponse.json({ error: "Summarization failed" }, { status: 500 });
+    return NextResponse.json({ error: "生成日记失败，请稍后再试" }, { status: 500 });
   }
 }

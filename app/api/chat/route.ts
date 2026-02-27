@@ -15,13 +15,13 @@ export async function POST(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser();
 
   if (!user) {
-    return new Response("Unauthorized", { status: 401 });
+    return new Response("请先登录", { status: 401 });
   }
 
   const { message, conversationId, personaId } = await request.json();
 
   if (!message || !message.trim()) {
-    return new Response("Message is required", { status: 400 });
+    return new Response("请输入消息", { status: 400 });
   }
 
   // Trial limit check
@@ -141,7 +141,7 @@ export async function POST(request: NextRequest) {
   });
 
   if (!stream || !(stream instanceof ReadableStream)) {
-    return new Response("Failed to get AI response", { status: 500 });
+    return new Response("小灵暂时无法回复，请稍后再试", { status: 500 });
   }
 
   // Transform the OpenRouter SSE stream into our response format

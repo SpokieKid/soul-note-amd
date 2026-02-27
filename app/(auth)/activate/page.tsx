@@ -31,7 +31,7 @@ export default function ActivatePage() {
     setLoading(false);
 
     if (!res.ok) {
-      setError(data.error || "Activation failed");
+      setError(data.error || "激活失败，请稍后再试");
       return;
     }
 

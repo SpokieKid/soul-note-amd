@@ -16,7 +16,7 @@ export async function GET(
   const { data: { user } } = await supabase.auth.getUser();
 
   if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: "请先登录" }, { status: 401 });
   }
 
   // Verify conversation ownership
@@ -28,7 +28,7 @@ export async function GET(
     .single();
 
   if (convError || !conversation) {
-    return NextResponse.json({ error: "Conversation not found" }, { status: 404 });
+    return NextResponse.json({ error: "找不到这个对话" }, { status: 404 });
   }
 
   // Load messages chronologically

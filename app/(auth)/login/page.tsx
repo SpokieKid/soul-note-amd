@@ -13,6 +13,19 @@ import { trackEvent } from "@/lib/analytics";
 
 type Mode = "login" | "signup";
 
+const AUTH_ERROR_MAP: Record<string, string> = {
+  "Invalid login credentials": "邮箱或密码错误",
+  "Email not confirmed": "邮箱尚未验证，请检查收件箱",
+  "User already registered": "该邮箱已注册，请直接登录",
+  "Password should be at least 6 characters": "密码至少需要 6 个字符",
+  "Email rate limit exceeded": "操作过于频繁，请稍后再试",
+  "For security purposes, you can only request this once every 60 seconds": "操作过于频繁，请 60 秒后再试",
+};
+
+function translateAuthError(msg: string): string {
+  return AUTH_ERROR_MAP[msg] ?? "操作失败，请稍后再试";
+}
+
 export default function LoginPage() {
   const [mode, setMode] = useState<Mode>("login");
   const [email, setEmail] = useState("");
@@ -36,7 +49,7 @@ export default function LoginPage() {
     setLoading(false);
 
     if (authError) {
-      setError(authError.message);
+      setError(translateAuthError(authError.message));
       return;
     }
 

@@ -38,14 +38,14 @@ export async function POST(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser();
 
   if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: "请先登录" }, { status: 401 });
   }
 
   const { name, description, systemPrompt, emoji } = await request.json();
 
   if (!name || !systemPrompt) {
     return NextResponse.json(
-      { error: "Name and system prompt are required" },
+      { error: "请填写名称和系统提示词" },
       { status: 400 }
     );
   }

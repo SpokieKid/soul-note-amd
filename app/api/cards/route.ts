@@ -35,7 +35,7 @@ export async function POST() {
   const { data: { user } } = await supabase.auth.getUser();
 
   if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: "请先登录" }, { status: 401 });
   }
 
   // Fetch all user diary entries (most recent first, limit 50)
@@ -98,7 +98,7 @@ export async function POST() {
     return NextResponse.json({ data: portrait });
   } catch {
     return NextResponse.json(
-      { error: "Failed to generate portrait", raw: response },
+      { error: "生成灵魂画像失败，请稍后再试", raw: response },
       { status: 500 }
     );
   }
