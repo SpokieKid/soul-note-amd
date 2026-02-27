@@ -10,6 +10,7 @@ import { useState } from "react";
 import { createBrowserClient } from "@/lib/supabase/client";
 import { notifyAuthStateChanged } from "@/lib/native-bridge";
 import { trackEvent } from "@/lib/analytics";
+import Link from "next/link";
 
 type Mode = "login" | "signup";
 
@@ -109,6 +110,16 @@ export default function LoginPage() {
               }}
             />
           </div>
+          {mode === "login" && (
+            <div className="text-right">
+              <Link
+                href="/forgot-password"
+                className="text-sm text-ink-secondary hover:text-ink transition"
+              >
+                忘记密码？
+              </Link>
+            </div>
+          )}
           <button
             onClick={submit}
             disabled={loading || !valid}

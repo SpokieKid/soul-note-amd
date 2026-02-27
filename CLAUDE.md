@@ -4,7 +4,10 @@ Next.js 15 + TypeScript + Tailwind CSS + Supabase (pgvector) + OpenRouter + Verc
 <directory>
 app/ - Next.js App Router (pages + API routes)
   (auth)/login/ - Email + password login/signup page
+  (auth)/forgot-password/ - Password reset step 1 (enter email, send recovery link)
+  (auth)/reset-password/ - Password reset step 2 (enter new password after email callback)
   (auth)/activate/ - Invitation code entry (gate between signup and full access)
+  auth/callback/ - Server route: exchanges Supabase auth code for session (email link handler)
   (main)/ - Main app pages (bottom tabs mobile, sidebar desktop)
   (main)/page.tsx - Dashboard (dynamic: greeting, streak, recent diaries, weekly mood)
   (main)/diary/ - Diary list + /new (editor) + /[id] (detail/edit/delete)
