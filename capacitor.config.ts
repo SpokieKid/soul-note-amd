@@ -4,7 +4,6 @@ const config: CapacitorConfig = {
   appId: 'com.lingji.app',
   appName: '灵记',
   webDir: 'dist',
-  bundledWebRuntime: false,
   server: {
     androidScheme: 'https',
     hostname: 'lingji.app',

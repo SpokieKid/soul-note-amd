@@ -4,6 +4,8 @@
  * [POS]: Message loading API for resuming conversations
  * [PROTOCOL]: Update this header on changes, then check CLAUDE.md
  */
+export const dynamic = 'force-dynamic';
+
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase/server";
 

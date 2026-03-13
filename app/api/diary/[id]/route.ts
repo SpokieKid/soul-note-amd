@@ -4,6 +4,8 @@
  * [POS]: Individual diary entry operations
  * [PROTOCOL]: Update this header on changes, then check CLAUDE.md
  */
+export const dynamic = 'force-dynamic';
+
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase/server";
 import { embedAndStore } from "@/lib/embedding";

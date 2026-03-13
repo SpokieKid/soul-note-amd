@@ -12,13 +12,29 @@ import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
 type HapticType = "light" | "medium" | "success" | "warning" | "error";
 type Platform = 'ios' | 'android' | 'web';
 
+// Capacitor window types
+interface CapacitorWindow extends Window {
+  Capacitor?: {
+    isNativePlatform(): boolean;
+    getPlatform(): string;
+  };
+  webkit?: {
+    messageHandlers?: {
+      lingji?: {
+        postMessage(message: string): void;
+      };
+    };
+  };
+}
+
 // Detect platform
 export function getPlatform(): Platform {
   if (typeof window === 'undefined') return 'web';
-  if ((window as any).Capacitor?.isNativePlatform()) {
-    return (window as any).Capacitor.getPlatform() === 'ios' ? 'ios' : 'android';
+  const win = window as CapacitorWindow;
+  if (win.Capacitor?.isNativePlatform()) {
+    return win.Capacitor.getPlatform() === 'ios' ? 'ios' : 'android';
   }
-  if (window.webkit?.messageHandlers?.lingji) return 'ios';
+  if (win.webkit?.messageHandlers?.lingji) return 'ios';
   return 'web';
 }
 
@@ -37,7 +53,8 @@ export function isIOS(): boolean {
 // iOS WKWebView bridge
 function postMessage(type: string, data?: Record<string, unknown>) {
   if (!isIOS()) return;
-  window.webkit!.messageHandlers!.lingji!.postMessage(
+  const win = window as CapacitorWindow;
+  win.webkit!.messageHandlers!.lingji!.postMessage(
     JSON.stringify({ type, data: data || {} })
   );
 }
@@ -104,8 +121,9 @@ export const shareCardNative = async (imageData: string, caption: string) => {
       const blob = new Blob([ab], { type: mimeString });
       const file = new File([blob], 'lingji-card.png', { type: mimeString });
       
-      if ((navigator as any).canShare && (navigator as any).canShare({ files: [file] })) {
-        await (navigator as any).share({
+      const nav = navigator as { canShare?: (data?: { files?: File[] }) => boolean; share?: (data?: { files?: File[]; title?: string; text?: string }) => Promise<void> };
+      if (nav.canShare && nav.share && nav.canShare({ files: [file] })) {
+        await nav.share({
           files: [file],
           title: '灵记 · 灵魂卡片',
           text: caption,
