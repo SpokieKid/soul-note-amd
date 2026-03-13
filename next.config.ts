@@ -61,8 +61,11 @@ const withObfuscator = createNextJsObfuscator(
 /* ── Next.js Config ───────────────────────────────────────────────── */
 
 const nextConfig: NextConfig = {
+  output: 'export',
+  distDir: 'dist',
   productionBrowserSourceMaps: false,
   images: {
+    unoptimized: true,
     remotePatterns: [
       { protocol: "https", hostname: "**" },
     ],
