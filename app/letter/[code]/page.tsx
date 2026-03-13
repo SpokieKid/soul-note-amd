@@ -4,11 +4,20 @@
  * [POS]: Viral entry point — unauthenticated users land here from shared Soul Letter cards
  * [PROTOCOL]: Update this header on changes, then check CLAUDE.md
  */
+export const dynamic = 'force-static';
+export const revalidate = 0;
+
 import { createServerClient } from "@/lib/supabase/server";
 import Link from "next/link";
 
+// Required for static export - no pages pre-generated, all rendered at request time
+export function generateStaticParams() {
+  return [];
+}
+
 interface PageProps {
   params: Promise<{ code: string }>;
+}
 }
 
 export default async function SoulLetterPage({ params }: PageProps) {
