@@ -1,24 +1,48 @@
 import type { NextConfig } from "next";
 
-/* ── Mobile Build Config (Capacitor) ─────────────────────────────── */
+const isMobileBuild = process.env.BUILD_TARGET === "mobile";
 
-const mobileConfig: NextConfig = {
-  output: 'export',
-  distDir: 'dist',
+/* ── Shared Config ────────────────────────────────────────────────── */
+
+const sharedConfig: NextConfig = {
   productionBrowserSourceMaps: false,
   images: {
-    unoptimized: true,
+    unoptimized: isMobileBuild,
     remotePatterns: [
       { protocol: "https", hostname: "**" },
     ],
   },
-  // Disable features not needed for static export
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
-  typescript: {
-    ignoreBuildErrors: true,
-  },
 };
 
-export default mobileConfig;
+/* ── Mobile Build (Capacitor static export) ───────────────────────── */
+
+const mobileConfig: NextConfig = {
+  ...sharedConfig,
+  output: "export",
+  distDir: "dist",
+  eslint: { ignoreDuringBuilds: true },
+  typescript: { ignoreBuildErrors: true },
+};
+
+/* ── Web Build (Vercel SSR) ───────────────────────────────────────── */
+
+const webConfig: NextConfig = {
+  ...sharedConfig,
+  headers: async () => [
+    {
+      source: "/(.*)",
+      headers: [
+        { key: "X-Content-Type-Options", value: "nosniff" },
+        { key: "X-Frame-Options", value: "DENY" },
+        { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+      ],
+    },
+  ],
+  rewrites: async () => [
+    { source: "/ga/js", destination: "https://www.googletagmanager.com/gtag/js" },
+    { source: "/ga/:path*", destination: "https://www.google-analytics.com/:path*" },
+  ],
+};
+
+export default isMobileBuild ? mobileConfig : webConfig;
