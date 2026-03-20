@@ -1,16 +1,18 @@
 /**
  * [INPUT]: Depends on /api/diary, components/ui/DiaryCard
- * [OUTPUT]: Diary list page with timeline view
+ * [OUTPUT]: Diary list page with infinite scroll
  * [POS]: Diary tab in main layout, shows all diary entries
  * [PROTOCOL]: Update this header on changes, then check CLAUDE.md
  */
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { DiaryCard } from "@/components/ui";
 import type { MoodKey } from "@/components/ui";
+
+const PAGE_SIZE = 20;
 
 interface DiaryEntry {
   id: string;
@@ -24,15 +26,53 @@ interface DiaryEntry {
 export default function DiaryListPage() {
   const [entries, setEntries] = useState<DiaryEntry[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(true);
+  const sentinelRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
+  const fetchPage = useCallback(async (offset: number) => {
+    const res = await fetch(`/api/diary?limit=${PAGE_SIZE}&offset=${offset}`);
+    const json = await res.json();
+    const data: DiaryEntry[] = json.data || [];
+    const total: number = json.total ?? 0;
+    return { data, total };
+  }, []);
+
   useEffect(() => {
-    fetch("/api/diary")
-      .then((r) => r.json())
-      .then((res) => setEntries(res.data || []))
+    fetchPage(0)
+      .then(({ data, total }) => {
+        setEntries(data);
+        setHasMore(data.length < total);
+      })
       .catch(() => {})
       .finally(() => setLoading(false));
-  }, []);
+  }, [fetchPage]);
+
+  useEffect(() => {
+    if (!hasMore || loading) return;
+    const sentinel = sentinelRef.current;
+    if (!sentinel) return;
+
+    const observer = new IntersectionObserver(
+      (observed) => {
+        if (observed[0].isIntersecting && !loadingMore) {
+          setLoadingMore(true);
+          fetchPage(entries.length)
+            .then(({ data, total }) => {
+              setEntries((prev) => [...prev, ...data]);
+              setHasMore(entries.length + data.length < total);
+            })
+            .catch(() => {})
+            .finally(() => setLoadingMore(false));
+        }
+      },
+      { rootMargin: "200px" }
+    );
+
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [hasMore, loading, loadingMore, entries.length, fetchPage]);
 
   return (
     <div className="px-4 md:px-6 pt-[calc(var(--safe-area-top)+1rem)] md:pt-8">
@@ -83,6 +123,13 @@ export default function DiaryListPage() {
               onClick={() => router.push(`/diary/${entry.id}`)}
             />
           ))}
+          {hasMore && (
+            <div ref={sentinelRef} className="flex justify-center py-4">
+              {loadingMore && (
+                <div className="w-5 h-5 border-2 border-peach border-t-transparent rounded-full animate-spin" />
+              )}
+            </div>
+          )}
         </div>
       )}
     </div>
