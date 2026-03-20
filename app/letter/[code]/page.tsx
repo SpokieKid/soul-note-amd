@@ -18,7 +18,6 @@ export function generateStaticParams() {
 interface PageProps {
   params: Promise<{ code: string }>;
 }
-}
 
 export default async function SoulLetterPage({ params }: PageProps) {
   const { code } = await params;
