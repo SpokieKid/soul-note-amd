@@ -8,6 +8,10 @@
  */
 "use client";
 
+export function generateStaticParams() {
+  return [];
+}
+
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { Textarea, MoodSelector, Button, MOODS } from "@/components/ui";

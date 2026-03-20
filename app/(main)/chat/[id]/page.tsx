@@ -6,6 +6,10 @@
  */
 "use client";
 
+export function generateStaticParams() {
+  return [];
+}
+
 import { useState, useEffect, useCallback } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { ChatView } from "@/components/chat";
