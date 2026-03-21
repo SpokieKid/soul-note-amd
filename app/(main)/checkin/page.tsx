@@ -214,14 +214,18 @@ export default function CheckinPage() {
             />
           </div>
 
-          {/* Submit */}
-          <Button
-            size="full"
-            onClick={submit}
-            disabled={!mood || saving}
-          >
-            {saving ? "打卡中..." : "完成打卡"}
-          </Button>
+          {/* Submit — sticky on mobile so it stays visible above tab bar */}
+          <div className="sticky bottom-[calc(4rem+var(--safe-area-bottom)+0.75rem)] z-10 md:static md:z-auto">
+            <div className="-mx-4 px-4 pt-8 bg-gradient-to-t from-cream from-60% to-cream/0 md:mx-0 md:px-0 md:pt-0 md:bg-transparent">
+              <Button
+                size="full"
+                onClick={submit}
+                disabled={!mood || saving}
+              >
+                {saving ? "打卡中..." : "完成打卡"}
+              </Button>
+            </div>
+          </div>
         </div>
       )}
     </div>
