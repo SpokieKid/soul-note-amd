@@ -267,7 +267,11 @@ export function ChatView({
     }
   }, [conversationId, summarizing, trialStatus]);
 
-  const presetPersonas = personas.filter((p) => p.is_preset);
+  // Only show the 5 core presets — others were deprecated
+  const VISIBLE_PRESETS = ["小灵", "温柔男友", "毒舌闺蜜", "心理咨询师", "暖心猫咪"];
+  const presetPersonas = VISIBLE_PRESETS
+    .map((name) => personas.find((p) => p.is_preset && p.name === name))
+    .filter((p): p is Persona => p !== undefined);
   const customPersonas = personas.filter((p) => !p.is_preset);
   const canSwitch = !isResumed && !conversationId;
 
@@ -287,30 +291,41 @@ export function ChatView({
             </button>
           )}
           {activePersona && (
-            <button
-              onClick={() => canSwitch && setShowPersonaMenu((v) => !v)}
-              className={`flex items-center gap-3 flex-1 min-w-0 ${canSwitch ? "active:opacity-70" : ""}`}
-              disabled={!canSwitch}
-            >
-              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-lavender-light to-peach-light flex items-center justify-center text-lg shrink-0">
-                {activePersona.emoji}
-              </div>
-              <div className="flex-1 min-w-0 text-left">
-                <div className="flex items-center gap-1">
+            canSwitch ? (
+              <button
+                onClick={() => setShowPersonaMenu((v) => !v)}
+                className="flex items-center gap-2.5 flex-1 min-w-0 px-3 py-2 -mx-1 rounded-[var(--radius-xl)] bg-surface-sunken/60 active:bg-surface-sunken transition"
+              >
+                <div className="w-9 h-9 rounded-full bg-gradient-to-br from-lavender-light to-peach-light flex items-center justify-center text-lg shrink-0">
+                  {activePersona.emoji}
+                </div>
+                <div className="flex-1 min-w-0 text-left">
                   <p className="text-sm font-medium truncate">
                     {activePersona.name}
                   </p>
-                  {canSwitch && (
-                    <span className={`text-[10px] text-ink-tertiary transition-transform duration-200 ${showPersonaMenu ? "rotate-180" : ""}`}>
-                      ▾
-                    </span>
-                  )}
+                  <p className="text-[10px] text-ink-tertiary">
+                    点击切换角色
+                  </p>
                 </div>
-                <p className="text-[10px] text-ink-tertiary">
-                  基于你的日记对话
-                </p>
+                <span className={`text-xs text-ink-tertiary transition-transform duration-200 shrink-0 ${showPersonaMenu ? "rotate-180" : ""}`}>
+                  ▾
+                </span>
+              </button>
+            ) : (
+              <div className="flex items-center gap-2.5 flex-1 min-w-0">
+                <div className="w-9 h-9 rounded-full bg-gradient-to-br from-lavender-light to-peach-light flex items-center justify-center text-lg shrink-0">
+                  {activePersona.emoji}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium truncate">
+                    {activePersona.name}
+                  </p>
+                  <p className="text-[10px] text-ink-tertiary">
+                    基于你的日记对话
+                  </p>
+                </div>
               </div>
-            </button>
+            )
           )}
           {/* Save to diary — smoothly appears when conversation has content */}
           <div
