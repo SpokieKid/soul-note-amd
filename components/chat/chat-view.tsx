@@ -66,8 +66,10 @@ export function ChatView({
   const [summarizing, setSummarizing] = useState(false);
   const [saveDiary, setSaveDiary] = useState<{ summary: string; mood: MoodKey | null } | null>(null);
   const [showCreator, setShowCreator] = useState(false);
+  const [showPersonaMenu, setShowPersonaMenu] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   // Frozen at mount — survives URL changes without re-triggering header shift
   const [isResumed] = useState(!!initialConversationId);
@@ -118,6 +120,18 @@ export function ChatView({
     el.style.height = "auto";
     el.style.height = `${el.scrollHeight}px`;
   }, [input]);
+
+  // Close persona menu on outside click
+  useEffect(() => {
+    if (!showPersonaMenu) return;
+    function handleClick(e: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setShowPersonaMenu(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClick);
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, [showPersonaMenu]);
 
   const send = useCallback(async (text?: string) => {
     const msg = (text || input).trim();
@@ -253,99 +267,157 @@ export function ChatView({
     }
   }, [conversationId, summarizing, trialStatus]);
 
-  // Switcher: 5 core presets + user's custom personas
-  const CORE_PERSONAS = ["小灵", "温柔男友", "毒舌闺蜜", "心理咨询师", "暖心猫咪"];
-  const corePersonas = CORE_PERSONAS
-    .map((name) => personas.find((p) => p.name === name))
-    .filter((p): p is Persona => p !== undefined);
+  const presetPersonas = personas.filter((p) => p.is_preset);
   const customPersonas = personas.filter((p) => !p.is_preset);
-  const switcherPersonas = [...corePersonas, ...customPersonas];
+  const canSwitch = !isResumed && !conversationId;
 
   const isXiaoLing = activePersona?.name === "小灵";
 
   return (
     <div className="flex flex-col h-dvh">
       {/* Header */}
-      <div className="flex items-center gap-3 px-4 md:px-6 pt-[calc(var(--safe-area-top)+0.75rem)] md:pt-4 pb-3 bg-surface-raised/80 backdrop-blur-xl border-b border-surface-sunken">
-        {onBack && (
-          <button
-            onClick={onBack}
-            className="text-ink-secondary text-sm active:opacity-60 transition shrink-0"
-          >
-            ← 返回
-          </button>
-        )}
-        {activePersona && (
-          <>
-            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-lavender-light to-peach-light flex items-center justify-center text-lg">
-              {activePersona.emoji}
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium truncate">
-                {activePersona.name}
-              </p>
-              <p className="text-[10px] text-ink-tertiary">
-                基于你的日记对话
-              </p>
-            </div>
-          </>
-        )}
-        {/* Save to diary — smoothly appears when conversation has content */}
-        <div
-          className={`transition-all duration-300 ease-out overflow-hidden shrink-0 ${
-            messages.length >= 2 && !streaming && conversationId
-              ? "opacity-100 max-w-[8rem]"
-              : "opacity-0 max-w-0"
-          }`}
-        >
-          <button
-            onClick={handleSaveToDiary}
-            disabled={summarizing}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-lavender/10 text-lavender whitespace-nowrap active:scale-95 transition-transform disabled:opacity-50"
-          >
-            {summarizing ? (
-              <div className="w-3.5 h-3.5 border-2 border-lavender border-t-transparent rounded-full animate-spin" />
-            ) : (
-              <>
-                <span>📝</span>
-                <span>记为日记</span>
-              </>
-            )}
-          </button>
-        </div>
-        {/* Persona switcher — smoothly collapses once conversation starts */}
-        {!isResumed && (
+      <div className="relative" ref={menuRef}>
+        <div className="flex items-center gap-3 px-4 md:px-6 pt-[calc(var(--safe-area-top)+0.75rem)] md:pt-4 pb-3 bg-surface-raised/80 backdrop-blur-xl border-b border-surface-sunken">
+          {onBack && (
+            <button
+              onClick={onBack}
+              className="text-ink-secondary text-sm active:opacity-60 transition shrink-0"
+            >
+              ← 返回
+            </button>
+          )}
+          {activePersona && (
+            <button
+              onClick={() => canSwitch && setShowPersonaMenu((v) => !v)}
+              className={`flex items-center gap-3 flex-1 min-w-0 ${canSwitch ? "active:opacity-70" : ""}`}
+              disabled={!canSwitch}
+            >
+              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-lavender-light to-peach-light flex items-center justify-center text-lg shrink-0">
+                {activePersona.emoji}
+              </div>
+              <div className="flex-1 min-w-0 text-left">
+                <div className="flex items-center gap-1">
+                  <p className="text-sm font-medium truncate">
+                    {activePersona.name}
+                  </p>
+                  {canSwitch && (
+                    <span className={`text-[10px] text-ink-tertiary transition-transform duration-200 ${showPersonaMenu ? "rotate-180" : ""}`}>
+                      ▾
+                    </span>
+                  )}
+                </div>
+                <p className="text-[10px] text-ink-tertiary">
+                  基于你的日记对话
+                </p>
+              </div>
+            </button>
+          )}
+          {/* Save to diary — smoothly appears when conversation has content */}
           <div
-            className={`flex gap-1 scrollbar-hide transition-all duration-300 ease-out ${
-              conversationId
-                ? "opacity-0 max-w-0 overflow-hidden"
-                : "opacity-100 max-w-[260px] overflow-x-auto"
+            className={`transition-all duration-300 ease-out overflow-hidden shrink-0 ${
+              messages.length >= 2 && !streaming && conversationId
+                ? "opacity-100 max-w-[8rem]"
+                : "opacity-0 max-w-0"
             }`}
           >
-            {switcherPersonas.map((p) => (
-              <button
-                key={p.id}
-                onClick={() => {
-                  setActivePersona(p);
-                  setMessages([]);
-                  setConversationId(null);
-                }}
-                className={`w-8 h-8 rounded-full flex items-center justify-center text-sm shrink-0 transition ${
-                  activePersona?.id === p.id
-                    ? "bg-lavender/20 ring-2 ring-lavender"
-                    : "bg-surface-sunken"
-                }`}
-              >
-                {p.emoji}
-              </button>
-            ))}
-            {/* Create custom persona */}
             <button
-              onClick={() => setShowCreator(true)}
-              className="w-8 h-8 rounded-full flex items-center justify-center text-sm shrink-0 bg-surface-sunken text-ink-tertiary hover:text-lavender hover:bg-lavender/10 transition"
+              onClick={handleSaveToDiary}
+              disabled={summarizing}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-lavender/10 text-lavender whitespace-nowrap active:scale-95 transition-transform disabled:opacity-50"
             >
-              +
+              {summarizing ? (
+                <div className="w-3.5 h-3.5 border-2 border-lavender border-t-transparent rounded-full animate-spin" />
+              ) : (
+                <>
+                  <span>📝</span>
+                  <span>记为日记</span>
+                </>
+              )}
             </button>
+          </div>
+        </div>
+
+        {/* Persona dropdown menu */}
+        {showPersonaMenu && (
+          <div className="absolute left-0 right-0 top-full z-40 px-4 md:px-6 pb-2">
+            <div className="bg-surface-raised rounded-[var(--radius-xl)] shadow-[var(--shadow-md)] border border-surface-sunken overflow-hidden">
+              <div className="max-h-[60vh] overflow-y-auto py-1">
+                {/* Presets */}
+                {presetPersonas.map((p) => (
+                  <button
+                    key={p.id}
+                    onClick={() => {
+                      setActivePersona(p);
+                      setMessages([]);
+                      setConversationId(null);
+                      setShowPersonaMenu(false);
+                    }}
+                    className={`w-full flex items-center gap-3 px-4 py-3 transition ${
+                      activePersona?.id === p.id
+                        ? "bg-lavender/10"
+                        : "active:bg-surface-sunken"
+                    }`}
+                  >
+                    <div className="w-9 h-9 rounded-full bg-gradient-to-br from-lavender-light to-peach-light flex items-center justify-center text-lg shrink-0">
+                      {p.emoji}
+                    </div>
+                    <span className="text-sm font-medium truncate">{p.name}</span>
+                    {activePersona?.id === p.id && (
+                      <span className="ml-auto text-lavender text-sm shrink-0">✓</span>
+                    )}
+                  </button>
+                ))}
+
+                {/* Custom personas */}
+                {customPersonas.length > 0 && (
+                  <>
+                    <div className="h-px bg-surface-sunken mx-4 my-1" />
+                    <p className="px-4 pt-2 pb-1 text-[10px] text-ink-tertiary uppercase tracking-wider">
+                      我的角色
+                    </p>
+                    {customPersonas.map((p) => (
+                      <button
+                        key={p.id}
+                        onClick={() => {
+                          setActivePersona(p);
+                          setMessages([]);
+                          setConversationId(null);
+                          setShowPersonaMenu(false);
+                        }}
+                        className={`w-full flex items-center gap-3 px-4 py-3 transition ${
+                          activePersona?.id === p.id
+                            ? "bg-lavender/10"
+                            : "active:bg-surface-sunken"
+                        }`}
+                      >
+                        <div className="w-9 h-9 rounded-full bg-gradient-to-br from-lavender-light to-peach-light flex items-center justify-center text-lg shrink-0">
+                          {p.emoji}
+                        </div>
+                        <span className="text-sm font-medium truncate">{p.name}</span>
+                        {activePersona?.id === p.id && (
+                          <span className="ml-auto text-lavender text-sm shrink-0">✓</span>
+                        )}
+                      </button>
+                    ))}
+                  </>
+                )}
+
+                {/* Create new persona */}
+                <div className="h-px bg-surface-sunken mx-4 my-1" />
+                <button
+                  onClick={() => {
+                    setShowPersonaMenu(false);
+                    setShowCreator(true);
+                  }}
+                  className="w-full flex items-center gap-3 px-4 py-3 active:bg-surface-sunken transition"
+                >
+                  <div className="w-9 h-9 rounded-full bg-lavender/10 flex items-center justify-center text-lg text-lavender shrink-0">
+                    +
+                  </div>
+                  <span className="text-sm font-medium text-lavender">创建自定义角色</span>
+                </button>
+              </div>
+            </div>
           </div>
         )}
       </div>
