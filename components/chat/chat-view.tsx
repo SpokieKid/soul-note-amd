@@ -1,7 +1,8 @@
 /**
  * [INPUT]: Depends on /api/chat, /api/persona, /api/trial, /api/diary/from-chat,
- *          components/ui (MessageBubble), components/trial, components/chat/save-to-diary-sheet
- * [OUTPUT]: Exports ChatView — reusable chat UI with streaming, personas, RAG + trial limits + save-to-diary
+ *          components/ui (MessageBubble), components/trial,
+ *          components/chat/save-to-diary-sheet, components/chat/persona-creator-sheet
+ * [OUTPUT]: Exports ChatView — reusable chat UI with streaming, personas, RAG + trial limits + save-to-diary + custom personas
  * [POS]: Core chat component shared by /chat/new and /chat/[id]
  * [PROTOCOL]: Update this header on changes, then check CLAUDE.md
  */
@@ -14,6 +15,7 @@ import { trackEvent } from "@/lib/analytics";
 import type { TrialStatus } from "@/lib/trial";
 import TrialLimitModal from "@/components/trial/TrialLimitModal";
 import { SaveToDiarySheet } from "./save-to-diary-sheet";
+import { PersonaCreatorSheet } from "./persona-creator-sheet";
 
 export interface ChatMessage {
   id: string;
@@ -26,6 +28,7 @@ interface Persona {
   id: string;
   name: string;
   emoji: string;
+  is_preset: boolean;
 }
 
 interface ChatViewProps {
@@ -62,6 +65,7 @@ export function ChatView({
   const [showTrialLimit, setShowTrialLimit] = useState(false);
   const [summarizing, setSummarizing] = useState(false);
   const [saveDiary, setSaveDiary] = useState<{ summary: string; mood: MoodKey | null } | null>(null);
+  const [showCreator, setShowCreator] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -249,11 +253,13 @@ export function ChatView({
     }
   }, [conversationId, summarizing, trialStatus]);
 
-  // Switcher: only the 5 core personas, 小灵 first
+  // Switcher: 5 core presets + user's custom personas
   const CORE_PERSONAS = ["小灵", "温柔男友", "毒舌闺蜜", "心理咨询师", "暖心猫咪"];
-  const switcherPersonas = CORE_PERSONAS
+  const corePersonas = CORE_PERSONAS
     .map((name) => personas.find((p) => p.name === name))
     .filter((p): p is Persona => p !== undefined);
+  const customPersonas = personas.filter((p) => !p.is_preset);
+  const switcherPersonas = [...corePersonas, ...customPersonas];
 
   const isXiaoLing = activePersona?.name === "小灵";
 
@@ -313,7 +319,7 @@ export function ChatView({
             className={`flex gap-1 scrollbar-hide transition-all duration-300 ease-out ${
               conversationId
                 ? "opacity-0 max-w-0 overflow-hidden"
-                : "opacity-100 max-w-[200px] overflow-x-auto"
+                : "opacity-100 max-w-[260px] overflow-x-auto"
             }`}
           >
             {switcherPersonas.map((p) => (
@@ -333,6 +339,13 @@ export function ChatView({
                 {p.emoji}
               </button>
             ))}
+            {/* Create custom persona */}
+            <button
+              onClick={() => setShowCreator(true)}
+              className="w-8 h-8 rounded-full flex items-center justify-center text-sm shrink-0 bg-surface-sunken text-ink-tertiary hover:text-lavender hover:bg-lavender/10 transition"
+            >
+              +
+            </button>
           </div>
         )}
       </div>
@@ -436,6 +449,20 @@ export function ChatView({
           conversationId={conversationId}
           onSaved={() => setSaveDiary(null)}
           onClose={() => setSaveDiary(null)}
+        />
+      )}
+
+      {showCreator && (
+        <PersonaCreatorSheet
+          onCreated={(p) => {
+            const newPersona: Persona = { ...p, is_preset: false };
+            setPersonas((prev) => [...prev, newPersona]);
+            setActivePersona(newPersona);
+            setMessages([]);
+            setConversationId(null);
+            setShowCreator(false);
+          }}
+          onClose={() => setShowCreator(false)}
         />
       )}
     </div>

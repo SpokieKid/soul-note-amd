@@ -29,7 +29,7 @@ app/ - Next.js App Router (pages + API routes)
   letter/[code]/ - Public Soul Letter landing page for referral recipients
 components/ - React components
   ui/ - 11 components: Button, Input, Textarea, Tag, Avatar, Badge, MoodSelector, DiaryCard, MessageBubble, PersonaCard, StatCard
-  chat/ - ChatView + SaveToDiarySheet (shared chat UI with streaming + personas + trial limits + save-to-diary)
+  chat/ - ChatView + SaveToDiarySheet + PersonaCreatorSheet (shared chat UI with streaming + personas + custom persona creation + trial limits + save-to-diary)
   trial/ - Trial system UI (TrialWelcomeModal, TrialProgressBar, TrialLimitModal)
   cards/ - Shareable card components (SoulPortraitCard, SoulLetterCard)
   analytics-provider.tsx - GA4 initialization + automatic page_view tracking on route change
