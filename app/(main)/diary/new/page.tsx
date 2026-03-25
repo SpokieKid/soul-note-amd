@@ -26,6 +26,14 @@ function formatTime() {
   return `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
 }
 
+function isSameDay(a: Date, b: Date) {
+  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+}
+
+function toDateInputValue(d: Date) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 export default function NewDiaryPage() {
   const [content, setContent] = useState("");
   const [mood, setMood] = useState<MoodKey | null>(null);
@@ -34,19 +42,21 @@ export default function NewDiaryPage() {
   const [lastSavedAt, setLastSavedAt] = useState("");
   const [trialStatus, setTrialStatus] = useState<TrialStatus | null>(null);
   const [showTrialLimit, setShowTrialLimit] = useState(false);
+  const [writtenDate, setWrittenDate] = useState<Date>(() => new Date());
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const diaryIdRef = useRef<string | null>(null);
-  const lastSavedRef = useRef({ content: "", mood: null as MoodKey | null });
+  const lastSavedRef = useRef({ content: "", mood: null as MoodKey | null, writtenAt: "" });
   const isCreatingRef = useRef(false);
   const router = useRouter();
   const keyboardHeight = useKeyboardHeight();
 
   /* Persist to server: POST on first write, PUT on subsequent writes */
-  const saveToServer = useCallback(async (text: string, currentMood: MoodKey | null) => {
+  const saveToServer = useCallback(async (text: string, currentMood: MoodKey | null, date: Date) => {
     const trimmed = text.trim();
     if (!trimmed) return false;
-    if (trimmed === lastSavedRef.current.content && currentMood === lastSavedRef.current.mood) return true;
+    const writtenAt = date.toISOString();
+    if (trimmed === lastSavedRef.current.content && currentMood === lastSavedRef.current.mood && writtenAt === lastSavedRef.current.writtenAt) return true;
 
     setSaveStatus("saving");
 
@@ -55,7 +65,7 @@ export default function NewDiaryPage() {
         const res = await fetch(`/api/diary/${diaryIdRef.current}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ content: trimmed, mood: currentMood }),
+          body: JSON.stringify({ content: trimmed, mood: currentMood, written_at: writtenAt }),
         });
         if (!res.ok) return false;
       } else {
@@ -65,7 +75,7 @@ export default function NewDiaryPage() {
           const res = await fetch("/api/diary", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ content: trimmed, mood: currentMood }),
+            body: JSON.stringify({ content: trimmed, mood: currentMood, written_at: writtenAt }),
           });
           if (res.status === 403) {
             const data = await res.json();
@@ -84,7 +94,7 @@ export default function NewDiaryPage() {
         }
       }
 
-      lastSavedRef.current = { content: trimmed, mood: currentMood };
+      lastSavedRef.current = { content: trimmed, mood: currentMood, writtenAt };
       localStorage.removeItem(DRAFT_KEY);
       setLastSavedAt(formatTime());
       setSaveStatus("saved");
@@ -104,6 +114,10 @@ export default function NewDiaryPage() {
         if (draft.content) {
           setContent(draft.content);
           setMood(draft.mood ?? null);
+          if (draft.writtenDate) {
+            const [y, m, d] = draft.writtenDate.split("-").map(Number);
+            setWrittenDate(new Date(y, m - 1, d));
+          }
           setSaveStatus("restored");
         }
       }
@@ -121,39 +135,43 @@ export default function NewDiaryPage() {
       return;
     }
 
-    if (trimmed === lastSavedRef.current.content && mood === lastSavedRef.current.mood) return;
+    const writtenAt = writtenDate.toISOString();
+    if (trimmed === lastSavedRef.current.content && mood === lastSavedRef.current.mood && writtenAt === lastSavedRef.current.writtenAt) return;
 
-    localStorage.setItem(DRAFT_KEY, JSON.stringify({ content, mood }));
+    localStorage.setItem(DRAFT_KEY, JSON.stringify({ content, mood, writtenDate: toDateInputValue(writtenDate) }));
 
     clearTimeout(saveTimer.current);
-    saveTimer.current = setTimeout(() => saveToServer(content, mood), AUTO_SAVE_DELAY);
+    saveTimer.current = setTimeout(() => saveToServer(content, mood, writtenDate), AUTO_SAVE_DELAY);
     return () => clearTimeout(saveTimer.current);
-  }, [content, mood, saveToServer]);
+  }, [content, mood, writtenDate, saveToServer]);
 
   /* Warn on browser/tab close if unsaved changes exist */
   useEffect(() => {
     const trimmed = content.trim();
     if (!trimmed) return;
-    if (trimmed === lastSavedRef.current.content && mood === lastSavedRef.current.mood) return;
+    if (trimmed === lastSavedRef.current.content && mood === lastSavedRef.current.mood && writtenDate.toISOString() === lastSavedRef.current.writtenAt) return;
     const handler = (e: BeforeUnloadEvent) => { e.preventDefault(); };
     window.addEventListener("beforeunload", handler);
     return () => window.removeEventListener("beforeunload", handler);
-  }, [content, mood]);
+  }, [content, mood, writtenDate]);
 
   /* Flush pending save then navigate back */
   async function handleBack() {
     clearTimeout(saveTimer.current);
     const trimmed = content.trim();
-    const hasUnsaved = trimmed && (trimmed !== lastSavedRef.current.content || mood !== lastSavedRef.current.mood);
+    const hasUnsaved = trimmed && (trimmed !== lastSavedRef.current.content || mood !== lastSavedRef.current.mood || writtenDate.toISOString() !== lastSavedRef.current.writtenAt);
     if (hasUnsaved && !isCreatingRef.current) {
-      await saveToServer(content, mood);
+      await saveToServer(content, mood, writtenDate);
     }
     router.back();
   }
 
-  const now = new Date();
-  const dateStr = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日`;
-  const weekDay = ["日", "一", "二", "三", "四", "五", "六"][now.getDay()];
+  const today = new Date();
+  const isBackdated = !isSameDay(writtenDate, today);
+  const weekDay = ["日", "一", "二", "三", "四", "五", "六"][writtenDate.getDay()];
+  const dateLabel = isBackdated
+    ? `补记 · ${writtenDate.getMonth() + 1}月${writtenDate.getDate()}日 周${weekDay}`
+    : `今天 · ${writtenDate.getMonth() + 1}月${writtenDate.getDate()}日 周${weekDay}`;
 
   return (
     <div className="min-h-dvh flex flex-col bg-cream">
@@ -166,9 +184,21 @@ export default function NewDiaryPage() {
           >
             ← 返回
           </button>
-          <span className="text-xs text-ink-tertiary">
-            {dateStr} 周{weekDay}
-          </span>
+          <label className={`relative flex items-center gap-1 text-xs cursor-pointer transition ${isBackdated ? "text-lavender font-medium" : "text-ink-tertiary"}`}>
+            <span>{dateLabel}</span>
+            <span className="text-[10px]">▾</span>
+            <input
+              type="date"
+              value={toDateInputValue(writtenDate)}
+              max={toDateInputValue(today)}
+              onChange={(e) => {
+                if (!e.target.value) return;
+                const [y, m, d] = e.target.value.split("-").map(Number);
+                setWrittenDate(new Date(y, m - 1, d));
+              }}
+              className="absolute inset-0 opacity-0 cursor-pointer"
+            />
+          </label>
           <span className="w-10" />
         </div>
 

@@ -99,15 +99,22 @@ export function ChatView({
           }
         }
 
-        // Default: prefer 小灵, fallback to first
+        // Default: prefer last used → 小灵 → first
         if (list.length > 0) {
-          setActivePersona(list.find((p) => p.name === "小灵") || list[0]);
+          const lastId = localStorage.getItem("lingji_last_persona_id");
+          const lastUsed = lastId ? list.find((p) => p.id === lastId) : null;
+          setActivePersona(lastUsed || list.find((p) => p.name === "小灵") || list[0]);
         }
       })
       .catch(() => {});
 
     fetch("/api/trial").then(r => r.json()).then(setTrialStatus).catch(() => {});
   }, [initialPersonaId, initialPersonaEmoji]);
+
+  // Persist last chosen persona so next new chat defaults to it
+  useEffect(() => {
+    if (activePersona) localStorage.setItem("lingji_last_persona_id", activePersona.id);
+  }, [activePersona]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
