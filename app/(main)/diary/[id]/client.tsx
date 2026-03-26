@@ -40,6 +40,11 @@ function formatTime() {
   return `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
 }
 
+function toDateTimeValue(d: Date) {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
 export default function DiaryDetailPage() {
   const router = useRouter();
   const { id } = useParams<{ id: string }>();
@@ -49,6 +54,7 @@ export default function DiaryDetailPage() {
   const [content, setContent] = useState("");
   const [mood, setMood] = useState<MoodKey | null>(null);
   const [showMood, setShowMood] = useState(false);
+  const [writtenDate, setWrittenDate] = useState<Date>(new Date());
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
   const [lastSavedAt, setLastSavedAt] = useState("");
   const [deleting, setDeleting] = useState(false);
@@ -63,13 +69,14 @@ export default function DiaryDetailPage() {
 
   /* Auto-save refs */
   const saveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const lastSavedRef = useRef({ content: "", mood: null as MoodKey | null });
+  const lastSavedRef = useRef({ content: "", mood: null as MoodKey | null, writtenAt: "" });
 
   /* Persist edit to server via PUT */
-  const saveToServer = useCallback(async (text: string, currentMood: MoodKey | null) => {
+  const saveToServer = useCallback(async (text: string, currentMood: MoodKey | null, date: Date) => {
     const trimmed = text.trim();
     if (!trimmed) return false;
-    if (trimmed === lastSavedRef.current.content && currentMood === lastSavedRef.current.mood) return true;
+    const writtenAt = date.toISOString();
+    if (trimmed === lastSavedRef.current.content && currentMood === lastSavedRef.current.mood && writtenAt === lastSavedRef.current.writtenAt) return true;
 
     setSaveStatus("saving");
 
@@ -77,13 +84,13 @@ export default function DiaryDetailPage() {
       const res = await fetch(`/api/diary/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: trimmed, mood: currentMood }),
+        body: JSON.stringify({ content: trimmed, mood: currentMood, written_at: writtenAt }),
       });
       if (!res.ok) { setSaveStatus("idle"); return false; }
 
       const json = await res.json();
       setEntry(json.data);
-      lastSavedRef.current = { content: trimmed, mood: currentMood };
+      lastSavedRef.current = { content: trimmed, mood: currentMood, writtenAt };
       setLastSavedAt(formatTime());
       setSaveStatus("saved");
       return true;
@@ -104,6 +111,7 @@ export default function DiaryDetailPage() {
       setEntry(json.data);
       setContent(json.data.content);
       setMood(json.data.mood);
+      setWrittenDate(new Date(json.data.written_at));
     } catch {
       router.replace("/diary");
     } finally {
@@ -115,30 +123,31 @@ export default function DiaryDetailPage() {
     fetchEntry().then(() => trackEvent("diary_view"));
   }, [fetchEntry]);
 
-  /* Auto-save: debounced 2s PUT when content or mood changes in edit mode */
+  /* Auto-save: debounced 2s PUT when content, mood, or date changes in edit mode */
   useEffect(() => {
     if (!editing) return;
     const trimmed = content.trim();
     if (!trimmed) return;
-    if (trimmed === lastSavedRef.current.content && mood === lastSavedRef.current.mood) return;
+    const writtenAt = writtenDate.toISOString();
+    if (trimmed === lastSavedRef.current.content && mood === lastSavedRef.current.mood && writtenAt === lastSavedRef.current.writtenAt) return;
 
     clearTimeout(saveTimer.current);
-    saveTimer.current = setTimeout(() => saveToServer(content, mood), AUTO_SAVE_DELAY);
+    saveTimer.current = setTimeout(() => saveToServer(content, mood, writtenDate), AUTO_SAVE_DELAY);
     return () => clearTimeout(saveTimer.current);
-  }, [editing, content, mood, saveToServer]);
+  }, [editing, content, mood, writtenDate, saveToServer]);
 
   /* Warn on browser/tab close when editing with unsaved changes */
   useEffect(() => {
     if (!editing) return;
     const trimmed = content.trim();
-    if (trimmed === lastSavedRef.current.content && mood === lastSavedRef.current.mood) return;
+    if (trimmed === lastSavedRef.current.content && mood === lastSavedRef.current.mood && writtenDate.toISOString() === lastSavedRef.current.writtenAt) return;
     const handler = (e: BeforeUnloadEvent) => { e.preventDefault(); };
     window.addEventListener("beforeunload", handler);
     return () => window.removeEventListener("beforeunload", handler);
-  }, [editing, content, mood]);
+  }, [editing, content, mood, writtenDate]);
 
   function enterEditMode() {
-    lastSavedRef.current = { content: content.trim(), mood };
+    lastSavedRef.current = { content: content.trim(), mood, writtenAt: writtenDate.toISOString() };
     setSaveStatus("idle");
     setEditing(true);
   }
@@ -146,8 +155,9 @@ export default function DiaryDetailPage() {
   async function handleDone() {
     clearTimeout(saveTimer.current);
     const trimmed = content.trim();
-    if (trimmed !== lastSavedRef.current.content || mood !== lastSavedRef.current.mood) {
-      await saveToServer(content, mood);
+    const writtenAt = writtenDate.toISOString();
+    if (trimmed !== lastSavedRef.current.content || mood !== lastSavedRef.current.mood || writtenAt !== lastSavedRef.current.writtenAt) {
+      await saveToServer(content, mood, writtenDate);
     }
     setEditing(false);
     setShowMood(false);
@@ -158,8 +168,9 @@ export default function DiaryDetailPage() {
     if (editing) {
       clearTimeout(saveTimer.current);
       const trimmed = content.trim();
-      if (trimmed !== lastSavedRef.current.content || mood !== lastSavedRef.current.mood) {
-        await saveToServer(content, mood);
+      const writtenAt = writtenDate.toISOString();
+      if (trimmed !== lastSavedRef.current.content || mood !== lastSavedRef.current.mood || writtenAt !== lastSavedRef.current.writtenAt) {
+        await saveToServer(content, mood, writtenDate);
       }
     }
     router.back();
@@ -254,10 +265,10 @@ export default function DiaryDetailPage() {
 
   if (!entry) return null;
 
-  const date = new Date(entry.written_at);
-  const dateStr = `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`;
-  const weekDay = ["日", "一", "二", "三", "四", "五", "六"][date.getDay()];
-  const timeStr = `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+  const displayDate = editing ? writtenDate : new Date(entry.written_at);
+  const dateStr = `${displayDate.getMonth() + 1}月${displayDate.getDate()}日`;
+  const weekDay = ["日", "一", "二", "三", "四", "五", "六"][displayDate.getDay()];
+  const timeStr = `${String(displayDate.getHours()).padStart(2, "0")}:${String(displayDate.getMinutes()).padStart(2, "0")}`;
   const moodData = entry.mood ? MOODS.find((m) => m.key === entry.mood) : null;
 
   return (
@@ -271,9 +282,26 @@ export default function DiaryDetailPage() {
           >
             ← 返回
           </button>
-          <span className="text-xs text-ink-tertiary">
-            {dateStr} 周{weekDay} {timeStr}
-          </span>
+          {editing ? (
+            <label className="relative flex items-center gap-1 text-xs text-ink-tertiary cursor-pointer transition">
+              <span>{dateStr} {timeStr} 周{weekDay}</span>
+              <span className="text-[10px]">▾</span>
+              <input
+                type="datetime-local"
+                value={toDateTimeValue(writtenDate)}
+                max={toDateTimeValue(new Date())}
+                onChange={(e) => {
+                  if (!e.target.value) return;
+                  setWrittenDate(new Date(e.target.value));
+                }}
+                className="absolute inset-0 opacity-0 cursor-pointer"
+              />
+            </label>
+          ) : (
+            <span className="text-xs text-ink-tertiary">
+              {dateStr} 周{weekDay} {timeStr}
+            </span>
+          )}
           {editing ? (
             <button
               onClick={handleDone}

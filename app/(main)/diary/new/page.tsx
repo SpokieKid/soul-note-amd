@@ -30,8 +30,9 @@ function isSameDay(a: Date, b: Date) {
   return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 }
 
-function toDateInputValue(d: Date) {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+function toDateTimeValue(d: Date) {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
 export default function NewDiaryPage() {
@@ -115,8 +116,8 @@ export default function NewDiaryPage() {
           setContent(draft.content);
           setMood(draft.mood ?? null);
           if (draft.writtenDate) {
-            const [y, m, d] = draft.writtenDate.split("-").map(Number);
-            setWrittenDate(new Date(y, m - 1, d));
+            const restored = new Date(draft.writtenDate);
+            if (!isNaN(restored.getTime())) setWrittenDate(restored);
           }
           setSaveStatus("restored");
         }
@@ -138,7 +139,7 @@ export default function NewDiaryPage() {
     const writtenAt = writtenDate.toISOString();
     if (trimmed === lastSavedRef.current.content && mood === lastSavedRef.current.mood && writtenAt === lastSavedRef.current.writtenAt) return;
 
-    localStorage.setItem(DRAFT_KEY, JSON.stringify({ content, mood, writtenDate: toDateInputValue(writtenDate) }));
+    localStorage.setItem(DRAFT_KEY, JSON.stringify({ content, mood, writtenDate: writtenDate.toISOString() }));
 
     clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => saveToServer(content, mood, writtenDate), AUTO_SAVE_DELAY);
@@ -169,9 +170,10 @@ export default function NewDiaryPage() {
   const today = new Date();
   const isBackdated = !isSameDay(writtenDate, today);
   const weekDay = ["日", "一", "二", "三", "四", "五", "六"][writtenDate.getDay()];
+  const timeStr = `${String(writtenDate.getHours()).padStart(2, "0")}:${String(writtenDate.getMinutes()).padStart(2, "0")}`;
   const dateLabel = isBackdated
-    ? `补记 · ${writtenDate.getMonth() + 1}月${writtenDate.getDate()}日 周${weekDay}`
-    : `今天 · ${writtenDate.getMonth() + 1}月${writtenDate.getDate()}日 周${weekDay}`;
+    ? `补记 · ${writtenDate.getMonth() + 1}月${writtenDate.getDate()}日 ${timeStr}`
+    : `今天 ${timeStr} 周${weekDay}`;
 
   return (
     <div className="min-h-dvh flex flex-col bg-cream">
@@ -188,13 +190,12 @@ export default function NewDiaryPage() {
             <span>{dateLabel}</span>
             <span className="text-[10px]">▾</span>
             <input
-              type="date"
-              value={toDateInputValue(writtenDate)}
-              max={toDateInputValue(today)}
+              type="datetime-local"
+              value={toDateTimeValue(writtenDate)}
+              max={toDateTimeValue(today)}
               onChange={(e) => {
                 if (!e.target.value) return;
-                const [y, m, d] = e.target.value.split("-").map(Number);
-                setWrittenDate(new Date(y, m - 1, d));
+                setWrittenDate(new Date(e.target.value));
               }}
               className="absolute inset-0 opacity-0 cursor-pointer"
             />
