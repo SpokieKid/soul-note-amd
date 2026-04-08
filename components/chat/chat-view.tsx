@@ -36,6 +36,7 @@ interface ChatViewProps {
   initialConversationId?: string | null;
   initialPersonaId?: string | null;
   initialPersonaEmoji?: string | null;
+  initialInput?: string;
   onConversationCreated?: (id: string) => void;
   onBack?: () => void;
 }
@@ -52,11 +53,12 @@ export function ChatView({
   initialConversationId = null,
   initialPersonaId = null,
   initialPersonaEmoji = null,
+  initialInput = "",
   onConversationCreated,
   onBack,
 }: ChatViewProps) {
   const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState(initialInput);
   const [streaming, setStreaming] = useState(false);
   const [conversationId, setConversationId] = useState<string | null>(initialConversationId);
   const [personas, setPersonas] = useState<Persona[]>([]);

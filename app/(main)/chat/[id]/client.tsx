@@ -23,6 +23,7 @@ export default function ChatDetailPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const isNew = id === "new";
+  const [voiceQuery, setVoiceQuery] = useState<string | null>(null);
 
   const [loading, setLoading] = useState(!isNew);
   const [initialMessages, setInitialMessages] = useState<ChatMessage[]>([]);
@@ -54,6 +55,16 @@ export default function ChatDetailPage() {
 
   useEffect(() => {
     if (!isNew) loadConversation();
+    // Handle voice query parameter from voice chat dialog
+    if (isNew) {
+      const params = new URLSearchParams(window.location.search);
+      const voice = params.get("voice");
+      if (voice) {
+        setVoiceQuery(decodeURIComponent(voice));
+        // Clean URL after reading
+        window.history.replaceState(null, "", "/chat/new");
+      }
+    }
   }, [isNew, loadConversation]);
 
   function handleConversationCreated(newId: string) {
@@ -75,6 +86,7 @@ export default function ChatDetailPage() {
       initialConversationId={isNew ? null : id}
       initialPersonaId={meta?.persona_id ?? null}
       initialPersonaEmoji={meta?.persona_emoji ?? null}
+      initialInput={voiceQuery || undefined}
       onConversationCreated={handleConversationCreated}
       onBack={() => router.push("/chat")}
     />

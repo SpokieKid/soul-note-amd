@@ -16,6 +16,7 @@ import type { TrialStatus } from "@/lib/trial";
 import TrialProgressBar from "@/components/trial/TrialProgressBar";
 import TrialWelcomeModal from "@/components/trial/TrialWelcomeModal";
 import TrialLimitModal from "@/components/trial/TrialLimitModal";
+import VoiceChatDialog from "@/components/voice-chat-dialog";
 
 interface DiaryEntry {
   id: string;
@@ -59,6 +60,7 @@ export default function DashboardPage() {
   const [insights, setInsights] = useState<InsightsData | null>(null);
   const [trialStatus, setTrialStatus] = useState<TrialStatus | null>(null);
   const [showLimitModal, setShowLimitModal] = useState(false);
+  const [showVoiceChat, setShowVoiceChat] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const fetchAll = useCallback(async () => {
@@ -347,6 +349,21 @@ export default function DashboardPage() {
           onClose={() => setShowLimitModal(false)}
         />
       )}
+
+      {/* Floating Voice Chat Button */}
+      <button
+        onClick={() => setShowVoiceChat(true)}
+        className="fixed bottom-24 right-4 w-14 h-14 bg-lavender rounded-full shadow-lg flex items-center justify-center text-white text-2xl active:scale-90 transition z-40"
+        style={{ boxShadow: "0 4px 20px rgba(155, 122, 255, 0.4)" }}
+      >
+        🎤
+      </button>
+
+      {/* Voice Chat Dialog */}
+      <VoiceChatDialog
+        isOpen={showVoiceChat}
+        onClose={() => setShowVoiceChat(false)}
+      />
     </div>
   );
 }
