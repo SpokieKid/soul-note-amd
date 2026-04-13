@@ -1,6 +1,6 @@
 /**
- * [INPUT]: Depends on /api/cards, components/cards/soul-portrait, lib/share
- * [OUTPUT]: Card generation + sharing page
+ * [INPUT]: Depends on /api/cards, components/cards/soul-portrait, lib/card-generator, lib/native-bridge
+ * [OUTPUT]: Card generation + save-to-local page
  * [POS]: Entry point for the viral soul portrait feature
  * [PROTOCOL]: Update this header on changes, then check CLAUDE.md
  */
@@ -8,8 +8,7 @@
 
 import { useState, useRef } from "react";
 import { SoulPortraitCard, SoulPortraitData } from "@/components/cards/soul-portrait";
-import { shareToXiaohongshu, generateSoulPortraitCaption } from "@/lib/share";
-import { captureCardAsDataUrl } from "@/lib/card-generator";
+import { captureCardAsDataUrl, captureCard, saveToGallery } from "@/lib/card-generator";
 import { Button } from "@/components/ui";
 import Link from "next/link";
 import { isNativeApp, shareCardNative, haptic } from "@/lib/native-bridge";
@@ -46,22 +45,24 @@ export default function CardsPage() {
     }
   }
 
-  async function share() {
-    if (!cardRef.current || !portrait) return;
+  async function saveImage() {
+    if (!cardRef.current) return;
     setStatus("sharing");
-    const caption = generateSoulPortraitCaption(portrait.diaryCount, portrait.oneLiner);
 
     try {
       if (isNativeApp()) {
         const dataUrl = await captureCardAsDataUrl(cardRef.current);
-        shareCardNative(dataUrl, caption);
+        shareCardNative(dataUrl, "");
         haptic("success");
       } else {
-        await shareToXiaohongshu({ cardElement: cardRef.current, caption });
+        const blob = await captureCard(cardRef.current);
+        await saveToGallery(blob, "lingji-soul-portrait.png");
       }
+      trackEvent("card_save");
       setStatus("shared");
     } catch {
-      setStatus("shared");
+      setError("保存失败，请重试");
+      setStatus("error");
     }
   }
 
@@ -119,14 +120,35 @@ export default function CardsPage() {
 
           {status === "ready" && (
             <>
-              {/* TODO: re-enable share when PWA save flow is resolved */}
+              <Button size="full" onClick={saveImage}>
+                保存图片
+              </Button>
               <Button size="full" variant="secondary" onClick={generate}>
                 重新生成
               </Button>
             </>
           )}
 
-          {/* TODO: re-enable sharing/shared states when PWA save flow is resolved */}
+          {status === "sharing" && (
+            <div className="flex flex-col items-center gap-3 py-4">
+              <div className="w-6 h-6 border-2 border-peach border-t-transparent rounded-full animate-spin" />
+              <p className="text-sm text-ink-secondary">保存中...</p>
+            </div>
+          )}
+
+          {status === "shared" && (
+            <>
+              <div className="bg-mint/10 text-mint rounded-[var(--radius-lg)] px-4 py-3 text-sm text-center w-full">
+                图片已保存
+              </div>
+              <Button size="full" onClick={saveImage}>
+                再次保存
+              </Button>
+              <Button size="full" variant="secondary" onClick={generate}>
+                重新生成
+              </Button>
+            </>
+          )}
 
           {status === "error" && (
             <>
