@@ -1,14 +1,15 @@
 /**
- * [INPUT]: Depends on /api/chat/conversations
+ * [INPUT]: Depends on /api/chat/conversations, lib/cache
  * [OUTPUT]: Conversation list page with history and new chat action
  * [POS]: Chat tab — shows all past conversations, entry to new/resume chat
  * [PROTOCOL]: Update this header on changes, then check CLAUDE.md
  */
 "use client";
 
-import { useEffect, useState, useRef, useCallback } from "react";
+import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useCachedFetch, invalidateCache } from "@/lib/cache";
 
 interface Conversation {
   id: string;
@@ -40,33 +41,28 @@ function relativeDate(dateStr: string): string {
 }
 
 export default function ChatListPage() {
-  const [conversations, setConversations] = useState<Conversation[]>([]);
-  const [loading, setLoading] = useState(true);
   const router = useRouter();
 
-  const fetchConversations = useCallback(async () => {
-    try {
+  const { data: conversations = [], loading, refetch } = useCachedFetch<Conversation[]>(
+    "/api/chat/conversations",
+    async () => {
       const res = await fetch("/api/chat/conversations");
       const json = await res.json();
-      setConversations(json.data || []);
-    } catch {
-      // silent
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+      return json.data || [];
+    },
+  );
 
-  useEffect(() => {
-    fetchConversations();
-  }, [fetchConversations]);
+  const [localConvs, setLocalConvs] = useState<Conversation[] | null>(null);
+  const displayConvs = localConvs ?? conversations;
 
   async function deleteConversation(id: string) {
-    setConversations((prev) => prev.filter((c) => c.id !== id));
+    setLocalConvs(displayConvs.filter((c) => c.id !== id));
     try {
       await fetch(`/api/chat/conversations/${id}`, { method: "DELETE" });
+      invalidateCache("/api/chat/conversations");
     } catch {
-      // Refetch on failure to restore state
-      fetchConversations();
+      setLocalConvs(null);
+      refetch();
     }
   }
 
@@ -91,7 +87,7 @@ export default function ChatListPage() {
         <div className="flex justify-center py-20">
           <div className="w-6 h-6 border-2 border-lavender border-t-transparent rounded-full animate-spin" />
         </div>
-      ) : conversations.length === 0 ? (
+      ) : displayConvs.length === 0 ? (
         <div className="text-center py-20">
           <div className="text-5xl mb-4">✨</div>
           <p className="text-ink-secondary mb-1">还没有对话</p>
@@ -107,7 +103,7 @@ export default function ChatListPage() {
         </div>
       ) : (
         <div className="flex flex-col gap-2 pb-4">
-          {conversations.map((conv) => (
+          {displayConvs.map((conv) => (
             <ConversationItem
               key={conv.id}
               conversation={conv}

@@ -6,8 +6,9 @@
  */
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState } from "react";
 import { MoodSelector, Button, Textarea } from "@/components/ui";
+import { useCachedFetch, invalidateCache } from "@/lib/cache";
 import type { MoodKey } from "@/components/ui";
 import { notifyCheckinComplete, haptic } from "@/lib/native-bridge";
 import { trackEvent } from "@/lib/analytics";
@@ -41,31 +42,22 @@ const SOUL_QUESTIONS = [
 ];
 
 export default function CheckinPage() {
-  const [data, setData] = useState<CheckinData | null>(null);
   const [mood, setMood] = useState<MoodKey | null>(null);
   const [gratitude, setGratitude] = useState("");
   const [saving, setSaving] = useState(false);
   const [done, setDone] = useState(false);
-  const [loading, setLoading] = useState(true);
 
   const todayQuestion = SOUL_QUESTIONS[new Date().getDate() % SOUL_QUESTIONS.length];
 
-  const fetchData = useCallback(async () => {
-    try {
+  const { data, loading, refetch } = useCachedFetch<CheckinData>(
+    "/api/checkin",
+    async () => {
       const res = await fetch("/api/checkin");
       const json = await res.json();
-      setData(json);
       if (json.todayCheckin) setDone(true);
-    } catch {
-      // Silently handle
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+      return json;
+    },
+  );
 
   async function submit() {
     if (!mood) return;
@@ -80,7 +72,9 @@ export default function CheckinPage() {
 
       if (res.ok) {
         setDone(true);
-        fetchData();
+        invalidateCache("/api/checkin");
+        invalidateCache("dashboard");
+        refetch();
         const json = await res.json();
         trackEvent("checkin_complete", { mood, streak: json.streak_count || 1 });
         notifyCheckinComplete(mood, json.streak_count || 1);

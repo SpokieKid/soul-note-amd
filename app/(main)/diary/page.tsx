@@ -6,11 +6,12 @@
  */
 "use client";
 
-import { useEffect, useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { DiaryCard } from "@/components/ui";
 import type { MoodKey } from "@/components/ui";
+import { useCachedFetch } from "@/lib/cache";
 
 const PAGE_SIZE = 20;
 
@@ -23,31 +24,36 @@ interface DiaryEntry {
   is_embedded: boolean;
 }
 
+interface DiaryPage { data: DiaryEntry[]; total: number }
+
 export default function DiaryListPage() {
-  const [entries, setEntries] = useState<DiaryEntry[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [extraEntries, setExtraEntries] = useState<DiaryEntry[]>([]);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
-  const fetchPage = useCallback(async (offset: number) => {
-    const res = await fetch(`/api/diary?limit=${PAGE_SIZE}&offset=${offset}`);
-    const json = await res.json();
-    const data: DiaryEntry[] = json.data || [];
-    const total: number = json.total ?? 0;
-    return { data, total };
-  }, []);
+  const { data: firstPage, loading } = useCachedFetch<DiaryPage>(
+    "/api/diary?page=0",
+    async () => {
+      const res = await fetch(`/api/diary?limit=${PAGE_SIZE}&offset=0`);
+      const json = await res.json();
+      return { data: json.data || [], total: json.total ?? 0 };
+    },
+  );
+
+  const entries = [...(firstPage?.data ?? []), ...extraEntries];
+  const totalKnown = firstPage?.total ?? 0;
 
   useEffect(() => {
-    fetchPage(0)
-      .then(({ data, total }) => {
-        setEntries(data);
-        setHasMore(data.length < total);
-      })
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, [fetchPage]);
+    if (firstPage) setHasMore(entries.length < totalKnown);
+  }, [firstPage, entries.length, totalKnown]);
+
+  const fetchMore = useCallback(async (offset: number) => {
+    const res = await fetch(`/api/diary?limit=${PAGE_SIZE}&offset=${offset}`);
+    const json = await res.json();
+    return { data: (json.data || []) as DiaryEntry[], total: (json.total ?? 0) as number };
+  }, []);
 
   useEffect(() => {
     if (!hasMore || loading) return;
@@ -58,9 +64,9 @@ export default function DiaryListPage() {
       (observed) => {
         if (observed[0].isIntersecting && !loadingMore) {
           setLoadingMore(true);
-          fetchPage(entries.length)
+          fetchMore(entries.length)
             .then(({ data, total }) => {
-              setEntries((prev) => [...prev, ...data]);
+              setExtraEntries((prev) => [...prev, ...data]);
               setHasMore(entries.length + data.length < total);
             })
             .catch(() => {})
@@ -72,7 +78,7 @@ export default function DiaryListPage() {
 
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [hasMore, loading, loadingMore, entries.length, fetchPage]);
+  }, [hasMore, loading, loadingMore, entries.length, fetchMore]);
 
   return (
     <div className="px-4 md:px-6 pt-[calc(var(--safe-area-top)+1rem)] md:pt-8">

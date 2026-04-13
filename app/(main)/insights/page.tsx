@@ -6,8 +6,8 @@
  */
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
 import { StatCard, MOODS } from "@/components/ui";
+import { useCachedFetch } from "@/lib/cache";
 
 interface InsightsData {
   totalEntries: number;
@@ -31,24 +31,13 @@ function formatHour(hour: number): string {
 }
 
 export default function InsightsPage() {
-  const [data, setData] = useState<InsightsData | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  const fetchData = useCallback(async () => {
-    try {
+  const { data, loading } = useCachedFetch<InsightsData>(
+    "/api/insights",
+    async () => {
       const res = await fetch("/api/insights");
-      const json = await res.json();
-      setData(json);
-    } catch {
-      // Silently handle
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+      return res.json();
+    },
+  );
 
   if (loading) {
     return (

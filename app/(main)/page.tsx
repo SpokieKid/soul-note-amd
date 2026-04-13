@@ -6,17 +6,18 @@
  */
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { DiaryCard, MOODS } from "@/components/ui";
 import type { MoodKey } from "@/components/ui";
 import Link from "next/link";
 import { isNativeApp, notifyAuthStateChanged } from "@/lib/native-bridge";
 import { createBrowserClient } from "@/lib/supabase/client";
 import type { TrialStatus } from "@/lib/trial";
+import { useCachedFetch } from "@/lib/cache";
 import TrialProgressBar from "@/components/trial/TrialProgressBar";
 import TrialWelcomeModal from "@/components/trial/TrialWelcomeModal";
 import TrialLimitModal from "@/components/trial/TrialLimitModal";
-import VoiceChatDialog from "@/components/voice-chat-dialog";
+
 
 interface DiaryEntry {
   id: string;
@@ -54,43 +55,43 @@ function formatWordCount(count: number): string {
   return String(count);
 }
 
-export default function DashboardPage() {
-  const [diaries, setDiaries] = useState<DiaryEntry[]>([]);
-  const [checkin, setCheckin] = useState<CheckinInfo | null>(null);
-  const [insights, setInsights] = useState<InsightsData | null>(null);
-  const [trialStatus, setTrialStatus] = useState<TrialStatus | null>(null);
-  const [showLimitModal, setShowLimitModal] = useState(false);
-  const [showVoiceChat, setShowVoiceChat] = useState(false);
-  const [loading, setLoading] = useState(true);
+interface DashboardData {
+  diaries: DiaryEntry[];
+  checkin: CheckinInfo | null;
+  insights: InsightsData | null;
+  trialStatus: TrialStatus | null;
+}
 
-  const fetchAll = useCallback(async () => {
-    try {
+export default function DashboardPage() {
+  const [showLimitModal, setShowLimitModal] = useState(false);
+
+  const { data, loading } = useCachedFetch<DashboardData>(
+    "dashboard",
+    async () => {
       const [diaryRes, checkinRes, insightsRes, trialRes] = await Promise.all([
         fetch("/api/diary?limit=3"),
         fetch("/api/checkin"),
         fetch("/api/insights"),
         fetch("/api/trial"),
       ]);
+      const [diaryJson, checkinJson, insightsJson, trialJson] = await Promise.all([
+        diaryRes.json(), checkinRes.json(), insightsRes.json(), trialRes.json(),
+      ]);
+      return {
+        diaries: diaryJson.data || [],
+        checkin: checkinJson,
+        insights: insightsJson,
+        trialStatus: trialJson,
+      };
+    },
+  );
 
-      const diaryJson = await diaryRes.json();
-      const checkinJson = await checkinRes.json();
-      const insightsJson = await insightsRes.json();
-      const trialJson = await trialRes.json();
-
-      setDiaries(diaryJson.data || []);
-      setCheckin(checkinJson);
-      setInsights(insightsJson);
-      setTrialStatus(trialJson);
-    } catch {
-      // Silently handle
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const diaries = data?.diaries ?? [];
+  const checkin = data?.checkin ?? null;
+  const insights = data?.insights ?? null;
+  const trialStatus = data?.trialStatus ?? null;
 
   useEffect(() => {
-    fetchAll();
-
     if (isNativeApp()) {
       createBrowserClient().auth.getSession().then(({ data: { session } }) => {
         notifyAuthStateChanged(
@@ -99,7 +100,7 @@ export default function DashboardPage() {
         );
       });
     }
-  }, [fetchAll]);
+  }, []);
 
   const streak = checkin?.currentStreak || 0;
   const hasCheckedInToday = !!checkin?.todayCheckin;
@@ -350,20 +351,6 @@ export default function DashboardPage() {
         />
       )}
 
-      {/* Floating Voice Chat Button */}
-      <button
-        onClick={() => setShowVoiceChat(true)}
-        className="fixed bottom-24 right-4 w-14 h-14 bg-lavender rounded-full shadow-lg flex items-center justify-center text-white text-2xl active:scale-90 transition z-40"
-        style={{ boxShadow: "0 4px 20px rgba(155, 122, 255, 0.4)" }}
-      >
-        🎤
-      </button>
-
-      {/* Voice Chat Dialog */}
-      <VoiceChatDialog
-        isOpen={showVoiceChat}
-        onClose={() => setShowVoiceChat(false)}
-      />
     </div>
   );
 }
