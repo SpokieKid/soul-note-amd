@@ -7,6 +7,22 @@
 
 import { trackEvent } from "./analytics";
 
+/* Web Speech API — not in all TS libs, declare minimal shape */
+interface SpeechResult { readonly transcript: string; readonly isFinal?: boolean }
+interface SpeechResultList { readonly length: number; [index: number]: SpeechResult; readonly isFinal: boolean }
+interface SpeechRecognitionEvt { readonly results: SpeechResultList[] }
+
+interface SpeechRecognitionAPI extends EventTarget {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  start(): void;
+  stop(): void;
+  onresult: ((event: SpeechRecognitionEvt) => void) | null;
+  onerror: ((event: Event & { error: string }) => void) | null;
+  onend: (() => void) | null;
+}
+
 // Alibaba Cloud ASR configuration
 // Get credentials from environment variables
 const ALI_ASR_API_URL = "https://nls-gateway.cn-shanghai.aliyuncs.com/stream/v1/asr";
@@ -31,16 +47,16 @@ interface ASROptions {
 class AliyunASR {
   private audioContext: AudioContext | null = null;
   private mediaRecorder: MediaRecorder | null = null;
-  private recognition: webkitSpeechRecognition | null = null;
+  private recognition: SpeechRecognitionAPI | null = null;
   private isRecording = false;
 
   constructor() {
     // Check for Web Speech API (fallback)
     if (typeof window !== "undefined") {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const SpeechRecognition = (window as Record<string, unknown>).SpeechRecognition || (window as Record<string, unknown>).webkitSpeechRecognition;
-      if (SpeechRecognition) {
-        this.recognition = new SpeechRecognition();
+      const w = window as unknown as Record<string, unknown>;
+      const Ctor = (w.SpeechRecognition || w.webkitSpeechRecognition) as (new () => SpeechRecognitionAPI) | undefined;
+      if (Ctor) {
+        this.recognition = new Ctor();
         this.recognition.continuous = false;
         this.recognition.interimResults = true;
         this.recognition.lang = "zh-CN";
@@ -83,9 +99,9 @@ class AliyunASR {
       }
 
       this.recognition.onresult = (event) => {
-        const results = Array.from(event.results);
+        const results = Array.from(event.results) as SpeechResultList[];
         const transcript = results
-          .map((r) => r[0].transcript)
+          .map((r: SpeechResultList) => r[0].transcript)
           .join("");
         const isFinal = event.results[event.results.length - 1].isFinal;
         options.onResult(transcript, isFinal);
