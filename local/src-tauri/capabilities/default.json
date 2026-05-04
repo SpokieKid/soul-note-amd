@@ -1,0 +1,12 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "默认能力：本地 SQLite 读取 + scheduler.ts 子进程触发 + Toast 通知",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "shell:allow-execute",
+    "notification:default",
+    "dialog:default"
+  ]
+}

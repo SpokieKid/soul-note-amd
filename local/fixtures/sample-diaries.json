@@ -1,0 +1,114 @@
+[
+  {
+    "id": "yesterday-001",
+    "userId": "local",
+    "content": "今天加班到很晚，写完一个折磨了我两周的 bug 才回家。地铁里看见一个小孩抱着布娃娃睡着，妈妈轻轻把头扶正。我突然想起小时候爸爸送我上学，雪很大，他把围巾解下来给我。说不上是难过还是温暖，反正眼眶热了一下就又过站了。",
+    "mood": "tired",
+    "moodScore": 0.4,
+    "writtenAt": "2026-04-29T22:48:00.000Z"
+  },
+  {
+    "id": "yesterday-002",
+    "userId": "local",
+    "content": "下午跟同事在楼下喝咖啡，她说她要离职了。我们一起做了三年项目，她是我入职第一天带我的人。我没有挽留，只是说下次回北京一起吃饭。回到工位之后我盯着她的工位看了很久。",
+    "mood": "sad",
+    "moodScore": 0.3,
+    "writtenAt": "2026-04-29T16:10:00.000Z"
+  },
+  {
+    "id": "yesterday-003",
+    "userId": "local",
+    "content": "回到家发现窗户没关，风把桌上那本日记吹翻到去年八月。看了两段就合上了——那时候的我比现在松弛得多。",
+    "mood": "tired",
+    "moodScore": 0.45,
+    "writtenAt": "2026-04-29T23:30:00.000Z"
+  },
+  {
+    "id": "thisweek-001",
+    "userId": "local",
+    "content": "周一开会被老板当众怼了，理由是 PPT 没写'用户视角'。会后她主动找我说'我是对事不对人'，但那一句'对事不对人'听着比批评本身更让人胃紧。",
+    "mood": "anxious",
+    "moodScore": 0.35,
+    "writtenAt": "2026-04-27T20:15:00.000Z"
+  },
+  {
+    "id": "thisweek-002",
+    "userId": "local",
+    "content": "今天没加班，一个人去三里屯走了一圈。买了一杯热的茉莉，看路边一只橘猫在花坛上睡觉，好像它从来不需要 KPI。",
+    "mood": "calm",
+    "moodScore": 0.65,
+    "writtenAt": "2026-04-25T19:40:00.000Z"
+  },
+  {
+    "id": "lastmonth-001",
+    "userId": "local",
+    "content": "老妈打来视频，说院子里的玉兰开了。她举着手机绕了花树一圈，我盯着屏幕里晃动的白花看到她讲话都没听清。挂掉之后才发觉自己已经一年没回家。",
+    "mood": "sad",
+    "moodScore": 0.5,
+    "writtenAt": "2026-03-22T21:05:00.000Z"
+  },
+  {
+    "id": "lastmonth-002",
+    "userId": "local",
+    "content": "项目终于上线了第三次，前两次都被回滚。今晚团队庆功，所有人都在开酒，只有我点了一杯热水。不是不想喝，是真的累得连举杯都嫌沉。",
+    "mood": "tired",
+    "moodScore": 0.4,
+    "writtenAt": "2026-03-08T22:50:00.000Z"
+  },
+  {
+    "id": "newyear-001",
+    "userId": "local",
+    "content": "跨年夜没出门，自己煮了一碗饺子。微信群里人人在晒烟花，我把消息免打扰。最近越来越觉得，安静比热闹更像一种奢侈品。",
+    "mood": "calm",
+    "moodScore": 0.6,
+    "writtenAt": "2025-12-31T23:55:00.000Z"
+  },
+  {
+    "id": "history-001",
+    "userId": "local",
+    "content": "项目终于上线了，我对着空荡荡的办公室深吸了一口气。这种空旷比满员还让人安心。我想起去年这个时候我还在北京加班，原来又过了一年。",
+    "mood": "calm",
+    "moodScore": 0.7,
+    "writtenAt": "2025-11-20T23:30:00.000Z"
+  },
+  {
+    "id": "history-002",
+    "userId": "local",
+    "content": "在地铁里又遇见那个抱着布娃娃的小女孩，原来她每天都坐这班车。我突然想，这个城市有这么多陌生人，每个人都背着自己的小娃娃。",
+    "mood": "calm",
+    "moodScore": 0.6,
+    "writtenAt": "2025-09-03T08:15:00.000Z"
+  },
+  {
+    "id": "history-003",
+    "userId": "local",
+    "content": "今天阿黎说她想去成都，工作太累了。我们认识快十年了，她总是这样，攒一笔钱就消失一段时间。我有点羡慕她。",
+    "mood": "tired",
+    "moodScore": 0.5,
+    "writtenAt": "2025-06-12T21:00:00.000Z"
+  },
+  {
+    "id": "history-004-yearago",
+    "userId": "local",
+    "content": "今天 deadline 压顶，凌晨三点写完一段代码，发现昨天就已经写过了——只是我忘了 commit。气得想笑。窗外有清晨的鸟叫，我意识到自己又一次熬到了天亮。",
+    "mood": "tired",
+    "moodScore": 0.35,
+    "writtenAt": "2025-04-30T03:50:00.000Z"
+  },
+  {
+    "id": "history-005-yearago",
+    "userId": "local",
+    "content": "去公司路上看见一个小男孩抱着大大的恐龙玩偶，妈妈拎着他的书包小跑赶时间。我笑了一下，想到妈妈以前送我上学的早晨。今天天气不错。",
+    "mood": "happy",
+    "moodScore": 0.7,
+    "writtenAt": "2025-04-28T08:20:00.000Z"
+  },
+  {
+    "id": "history-006-summer",
+    "userId": "local",
+    "content": "夏天的傍晚总让人想偷懒。今天不写代码、不开会、不刷邮件，就坐在阳台上发呆。一只蜻蜓飞进来又飞出去，像在确认我还活着。",
+    "mood": "calm",
+    "moodScore": 0.75,
+    "writtenAt": "2025-08-14T19:30:00.000Z"
+  }
+]

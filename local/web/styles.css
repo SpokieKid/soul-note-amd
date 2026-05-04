@@ -1,0 +1,92 @@
+:root {
+  --cream: #fffdf7;
+  --ink: #2a2622;
+  --peach: #ff8a8a;
+  --lavender: #9b7aff;
+  --mint: #93c293;
+  --paper: #f6f1e6;
+  --shadow: 0 6px 22px rgba(80, 60, 40, 0.08);
+  --radius: 16px;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--cream); color: var(--ink); }
+body { font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
+
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+}
+
+header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+header h1 { font-size: 22px; margin: 0; font-weight: 600; letter-spacing: 0.5px; }
+
+button {
+  background: var(--lavender);
+  color: white;
+  border: none;
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-size: 13px;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+button:hover { filter: brightness(1.05); }
+button:disabled { opacity: 0.5; cursor: progress; }
+
+.card {
+  background: white;
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: var(--shadow);
+  margin-bottom: 24px;
+}
+.today .date { font-size: 13px; color: #888; margin-bottom: 12px; }
+.today .body { font-size: 16px; line-height: 1.85; white-space: pre-wrap; }
+.today .quote {
+  margin: 18px 0 4px;
+  border-left: 3px solid var(--peach);
+  padding-left: 12px;
+  font-style: italic;
+  color: #555;
+}
+.today .themes { margin-top: 16px; }
+.today .themes span {
+  display: inline-block;
+  background: var(--paper);
+  border-radius: 999px;
+  padding: 3px 12px;
+  margin: 0 8px 6px 0;
+  font-size: 12px;
+}
+.today .arc { margin-top: 12px; font-size: 13px; color: #777; }
+.today .echo { margin-top: 12px; font-size: 13px; color: #555; background: rgba(155,122,255,0.06); padding: 10px 12px; border-radius: 12px; }
+.today img.portrait { width: 100%; max-width: 360px; border-radius: 12px; margin-bottom: 16px; display: block; }
+
+.history h2 { font-size: 14px; color: #888; font-weight: 500; margin: 0 0 12px; }
+.history ul { list-style: none; padding: 0; margin: 0; }
+.history li {
+  padding: 12px 14px;
+  background: white;
+  border-radius: 12px;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+}
+.history li:hover { background: var(--paper); }
+.history li .date { font-size: 13px; color: #555; }
+.history li .quote { font-size: 13px; color: #999; margin-left: 12px; flex: 1; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.loading { color: #aaa; text-align: center; padding: 40px 0; }
+.empty { color: #aaa; text-align: center; padding: 40px 0; }
+.error { color: #c44; }
+
+footer#status { margin-top: 24px; font-size: 12px; color: #999; text-align: center; min-height: 16px; }

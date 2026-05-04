@@ -1,0 +1,89 @@
+{
+    "samples":  5,
+    "peak_total_gb":  70.83,
+    "peak_vram_mb":  49659,
+    "started_at":  "2026-05-04T17:02:39.3573810+08:00",
+    "baseline_gb":  48,
+    "peak_ram_mb":  22868,
+    "peak_snapshot":  {
+                          "vram":  {
+                                       "backend":  "win-perfcounter",
+                                       "top_user_mb":  44793,
+                                       "used_mb":  49637,
+                                       "available":  true,
+                                       "top_user":  "llama-server(pid 32824)",
+                                       "total_mb":  null
+                                   },
+                          "ram":  {
+                                      "free_mb":  42308,
+                                      "total_mb":  65176,
+                                      "installed_mb":  131072,
+                                      "used_mb":  22868,
+                                      "gpu_uma_mb":  65896
+                                  },
+                          "processes":  {
+                                            "ollama":  {
+                                                           "pids":  [
+
+                                                                    ],
+                                                           "rss_mb":  0,
+                                                           "count":  0
+                                                       },
+                                            "llama-cpp":  {
+                                                              "pids":  [
+                                                                           29356,
+                                                                           32824
+                                                                       ],
+                                                              "rss_mb":  1962.3,
+                                                              "count":  2
+                                                          },
+                                            "amuse":  {
+                                                          "pids":  [
+
+                                                                   ],
+                                                          "rss_mb":  0,
+                                                          "count":  0
+                                                      },
+                                            "lmstudio":  {
+                                                             "pids":  [
+
+                                                                      ],
+                                                             "rss_mb":  0,
+                                                             "count":  0
+                                                         },
+                                            "node":  {
+                                                         "pids":  [
+                                                                      19856,
+                                                                      23604,
+                                                                      37056,
+                                                                      39384,
+                                                                      40936,
+                                                                      2188,
+                                                                      20236,
+                                                                      20664,
+                                                                      24436,
+                                                                      25716,
+                                                                      37120,
+                                                                      2824,
+                                                                      26492,
+                                                                      34348
+                                                                  ],
+                                                         "rss_mb":  2751.4,
+                                                         "count":  14
+                                                     },
+                                            "lemonade":  {
+                                                             "pids":  [
+                                                                          10460,
+                                                                          10592,
+                                                                          29356,
+                                                                          32824
+                                                                      ],
+                                                             "rss_mb":  2002,
+                                                             "count":  4
+                                                         }
+                                        },
+                          "ts":  "2026-05-04T17:03:00.0965427+08:00"
+                      },
+    "meets_baseline":  true,
+    "ended_at":  "2026-05-04T17:03:05.0452946+08:00"
+}

@@ -1,6 +1,10 @@
 # 灵记 (LingJi) - AI 灵魂日记
 Next.js 15 + TypeScript + Tailwind CSS + Supabase (pgvector) + OpenRouter + Vercel + SwiftUI (iOS)
 
+> `local/` 是 `feat/ryzen-ai-localsoul` 参赛分支专属的本地端 workspace（Node CLI / 后续 Tauri 壳）。
+> 它**不进** Web (Vercel) 与 Capacitor (iOS / Android) 构建产物——独立 `package.json`、独立依赖、`tsconfig` 互不引用。
+> 改动云端流水线时无需理会 `local/`；改动本地端时见 [local/CLAUDE.md](./local/CLAUDE.md)。
+
 <directory>
 app/ - Next.js App Router (pages + API routes)
   (auth)/login/ - Email + password login/signup page

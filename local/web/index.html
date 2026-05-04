@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>灵记 · 今日灵签</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main id="root">
+      <header>
+        <h1>今日灵签</h1>
+        <button id="generate-btn" type="button">生成 / 重跑</button>
+      </header>
+      <section id="today" class="card today">
+        <p class="loading">加载中…</p>
+      </section>
+      <section class="history">
+        <h2>最近的灵签</h2>
+        <ul id="history-list"></ul>
+      </section>
+      <footer id="status"></footer>
+    </main>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

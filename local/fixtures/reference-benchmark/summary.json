@@ -1,0 +1,70 @@
+{
+    "samples":  4,
+    "peak_total_gb":  20.22,
+    "peak_vram_mb":  0,
+    "started_at":  "2026-04-30T18:18:24.4579358+08:00",
+    "baseline_gb":  48,
+    "peak_ram_mb":  20701,
+    "peak_snapshot":  {
+                          "vram":  {
+                                       "backend":  "none",
+                                       "total_mb":  null,
+                                       "used_mb":  null,
+                                       "available":  false
+                                   },
+                          "ram":  {
+                                      "free_mb":  44475,
+                                      "total_mb":  65176,
+                                      "installed_mb":  131072,
+                                      "used_mb":  20701,
+                                      "gpu_uma_mb":  65896
+                                  },
+                          "processes":  {
+                                            "ollama":  {
+                                                           "pids":  [
+
+                                                                    ],
+                                                           "rss_mb":  0,
+                                                           "count":  0
+                                                       },
+                                            "llama-cpp":  {
+                                                              "pids":  [
+
+                                                                       ],
+                                                              "rss_mb":  0,
+                                                              "count":  0
+                                                          },
+                                            "amuse":  {
+                                                          "pids":  [
+
+                                                                   ],
+                                                          "rss_mb":  0,
+                                                          "count":  0
+                                                      },
+                                            "lmstudio":  {
+                                                             "pids":  [
+
+                                                                      ],
+                                                             "rss_mb":  0,
+                                                             "count":  0
+                                                         },
+                                            "node":  {
+                                                         "pids":  [
+                                                                      37492
+                                                                  ],
+                                                         "rss_mb":  12.4,
+                                                         "count":  null
+                                                     },
+                                            "lemonade":  {
+                                                             "pids":  [
+
+                                                                      ],
+                                                             "rss_mb":  0,
+                                                             "count":  0
+                                                         }
+                                        },
+                          "ts":  "2026-04-30T18:18:35.9912391+08:00"
+                      },
+    "meets_baseline":  false,
+    "ended_at":  "2026-04-30T18:18:39.5582416+08:00"
+}

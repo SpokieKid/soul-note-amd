@@ -1,0 +1,693 @@
+/* ============================================================
+   灵记 LocalSoul · Web 设计 token 复刻
+   来源：app/globals.css @theme
+   ============================================================ */
+:root {
+  /* Core */
+  --cream:        #FFFDF7;
+  --peach:        #FF8A8A;
+  --peach-light:  #FFB5B5;
+  --peach-dark:   #E06B6B;
+  --lavender:     #9B7AFF;
+  --lavender-light: #C4B0FF;
+  --lavender-dark: #7B5AD9;
+  --mint:         #93C293;
+  --mint-light:   #B5D9B5;
+
+  /* Text */
+  --ink:           #2A2520;
+  --ink-secondary: #8C8580;
+  --ink-tertiary:  #B5AFA7;
+
+  /* Surface */
+  --surface:        #FFFDF7;
+  --surface-raised: #FFFFFF;
+  --surface-sunken: #F5F0E8;
+
+  /* Mood */
+  --mood-happy:    #FFD93D;
+  --mood-calm:     #93C293;
+  --mood-grateful: #FF8A8A;
+  --mood-excited:  #FF6B6B;
+  --mood-anxious:  #9B7AFF;
+  --mood-sad:      #7BA7BC;
+  --mood-angry:    #FF9B50;
+  --mood-tired:    #B5AFA7;
+
+  /* Radius */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 24px;
+  --r-full: 9999px;
+
+  /* Shadow */
+  --shadow-sm: 0 1px 3px rgba(42, 37, 32, 0.06);
+  --shadow-md: 0 4px 12px rgba(42, 37, 32, 0.08);
+  --shadow-lg: 0 8px 24px rgba(42, 37, 32, 0.10);
+  --shadow-glow: 0 0 20px rgba(255, 138, 138, 0.2);
+
+  /* Font */
+  --font-display: "LXGW WenKai", "PingFang SC", "Hiragino Sans GB", sans-serif;
+  --font-body:    "LXGW WenKai", "PingFang SC", "Hiragino Sans GB", -apple-system, sans-serif;
+}
+
+/* ============================================================
+   Base
+   ============================================================ */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+body {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -webkit-user-select: none;
+  user-select: none;
+}
+input, textarea, [contenteditable="true"] { user-select: text; -webkit-user-select: text; }
+img { -webkit-user-drag: none; user-drag: none; }
+h1, h2, h3, h4, h5, p { margin: 0; font-family: var(--font-display); }
+button { font-family: var(--font-body); cursor: pointer; }
+
+/* ============================================================
+   Layout: sidebar + content
+   ============================================================ */
+.app {
+  display: flex;
+  height: 100vh;
+  background: var(--cream);
+}
+
+.sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  background: var(--surface-raised);
+  border-right: 1px solid var(--surface-sunken);
+  display: flex;
+  flex-direction: column;
+  -webkit-app-region: drag;
+}
+.sidebar-brand { padding: 24px 20px 16px; }
+.sidebar-brand h1 {
+  font-size: 22px;
+  font-weight: 700;
+  font-family: var(--font-display);
+}
+.sidebar-brand p {
+  font-size: 11px;
+  color: var(--ink-tertiary);
+  margin-top: 2px;
+}
+.sidebar-nav { padding: 0 12px; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.sidebar-nav .nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 14px;
+  text-align: left;
+  border-radius: var(--r-md);
+  -webkit-app-region: no-drag;
+  transition: background 0.12s, color 0.12s;
+}
+.sidebar-nav .nav-item:hover {
+  background: var(--surface-sunken);
+  color: var(--ink);
+}
+.sidebar-nav .nav-item.active {
+  background: rgba(255, 138, 138, 0.10);
+  color: var(--peach);
+  font-weight: 500;
+}
+.sidebar-nav .ico { font-size: 18px; line-height: 1; }
+.sidebar-foot { padding: 14px 20px; border-top: 1px solid var(--surface-sunken); }
+.sidebar-foot .meta-line {
+  font-size: 11px;
+  color: var(--ink-tertiary);
+  letter-spacing: 0.3px;
+}
+
+.content {
+  flex: 1;
+  overflow: hidden;
+  background: var(--cream);
+}
+
+.tab-panel { display: none; height: 100%; overflow: hidden; }
+.tab-panel.active { display: block; }
+
+.page {
+  height: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 32px 28px 40px;
+  overflow-y: auto;
+}
+.page-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 18px;
+}
+.page-head h1 { font-size: 22px; font-weight: 600; }
+.page-head h2 { font-size: 14px; font-weight: 500; color: var(--ink-secondary); }
+
+.dim { color: var(--ink-tertiary); font-size: 13px; }
+
+/* ============================================================
+   Buttons (复刻 web button.tsx)
+   ============================================================ */
+.btn-primary {
+  background: var(--peach);
+  color: white;
+  border: none;
+  border-radius: var(--r-full);
+  padding: 9px 18px;
+  font-size: 13px;
+  font-weight: 500;
+  transition: filter 0.12s, transform 0.12s;
+}
+.btn-primary:hover { filter: brightness(1.05); }
+.btn-primary:active { transform: scale(0.97); }
+.btn-primary:disabled { opacity: 0.5; cursor: progress; }
+.btn-primary.small { padding: 6px 14px; font-size: 12px; }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--ink-secondary);
+  border: 1px solid var(--surface-sunken);
+  border-radius: var(--r-full);
+  padding: 9px 18px;
+  font-size: 13px;
+}
+.btn-ghost:hover { background: var(--surface-sunken); color: var(--ink); }
+
+.link {
+  background: transparent;
+  border: none;
+  color: var(--peach);
+  font-size: 12px;
+  padding: 0;
+}
+.link:hover { text-decoration: underline; }
+
+/* ============================================================
+   Card
+   ============================================================ */
+.card {
+  background: var(--surface-raised);
+  border-radius: var(--r-xl);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 14px;
+}
+.card-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px;
+}
+.card-head h3 { font-size: 14px; font-weight: 500; color: var(--ink-secondary); }
+
+/* ============================================================
+   首页：hero greeting
+   ============================================================ */
+.hero { margin-bottom: 22px; }
+.hero h1 { font-size: 26px; font-weight: 700; }
+.hero p { color: var(--ink-secondary); font-size: 13px; margin-top: 4px; }
+
+/* 今日灵签 banner (复刻 TodaySoulNoteCard) */
+.soulnote-banner {
+  background: linear-gradient(135deg, #FFF6E6 0%, #F0E8FF 100%);
+  border: 1px solid rgba(155, 122, 255, 0.15);
+}
+.banner-head {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  margin-bottom: 12px;
+}
+.banner-head .eyebrow {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--lavender);
+  margin-bottom: 4px;
+}
+.banner-head h3 {
+  font-size: 16px; font-weight: 600;
+  font-family: var(--font-display);
+}
+.soulnote-banner .body-text {
+  font-size: 14px; line-height: 1.85;
+  font-family: var(--font-display);
+  white-space: pre-wrap;
+  margin-bottom: 12px;
+}
+.soulnote-banner .quote {
+  margin: 14px 0 4px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.55);
+  border-left: 3px solid var(--peach);
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  font-style: italic;
+  color: var(--ink-secondary);
+  font-size: 13px;
+}
+.soulnote-banner .themes {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px;
+}
+.soulnote-banner .themes span {
+  padding: 2px 10px; background: rgba(255, 255, 255, 0.7);
+  border-radius: var(--r-full); font-size: 11px; color: var(--ink-secondary);
+}
+.soulnote-banner img.portrait {
+  width: 100%; max-width: 240px;
+  border-radius: var(--r-md); margin-bottom: 12px;
+  box-shadow: var(--shadow-sm);
+}
+.soulnote-banner .echo {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.4);
+  border-radius: var(--r-md);
+  font-size: 12px; color: var(--ink-secondary);
+}
+
+/* AI Memory banner */
+.memory-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(135deg, rgba(155, 122, 255, 0.15) 0%, rgba(155, 122, 255, 0.05) 100%);
+  border: 1px solid rgba(155, 122, 255, 0.10);
+  border-radius: var(--r-xl);
+  padding: 14px 18px;
+  cursor: pointer;
+  text-decoration: none;
+  margin-bottom: 14px;
+  transition: transform 0.12s;
+}
+.memory-banner:active { transform: scale(0.98); }
+.memory-icon {
+  width: 40px; height: 40px;
+  background: rgba(155, 122, 255, 0.2);
+  border-radius: var(--r-full);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.memory-text { flex: 1; min-width: 0; }
+.memory-title { font-size: 14px; font-weight: 500; }
+.memory-sub { font-size: 12px; color: var(--ink-tertiary); margin-top: 2px; }
+.memory-cta { color: var(--lavender); font-size: 12px; flex-shrink: 0; }
+
+/* stat row */
+.stat-row {
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;
+  margin-bottom: 14px;
+}
+.stat {
+  background: var(--surface-raised);
+  border-radius: var(--r-lg);
+  padding: 12px;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.stat > span:first-child {
+  font-size: 18px; font-weight: 700;
+  font-family: var(--font-display);
+}
+.stat-label { font-size: 10px; color: var(--ink-tertiary); }
+
+/* quick row */
+.quick-row {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  margin-bottom: 14px;
+}
+.quick-card {
+  background: var(--surface-raised);
+  border: none;
+  border-radius: var(--r-xl);
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+  text-align: left;
+  transition: transform 0.12s;
+  font: inherit;
+  color: inherit;
+}
+.quick-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.quick-card:active { transform: scale(0.98); }
+.quick-emoji { font-size: 26px; margin-bottom: 10px; }
+.quick-title { font-size: 14px; font-weight: 500; }
+.quick-sub { font-size: 11px; color: var(--ink-tertiary); margin-top: 2px; }
+
+/* 最近日记列表（首页） */
+.recent-list { display: flex; flex-direction: column; gap: 8px; }
+.recent-list .empty { color: var(--ink-tertiary); text-align: center; padding: 24px 0; font-size: 13px; }
+
+/* ============================================================
+   日记卡 (DiaryCard 像素复刻)
+   ============================================================ */
+.diary-list {
+  list-style: none; padding: 0; margin: 0;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.diary-card {
+  background: var(--surface-raised);
+  border-radius: var(--r-xl);
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: box-shadow 0.12s, transform 0.12s;
+}
+.diary-card:hover { box-shadow: var(--shadow-md); }
+.diary-card:active { transform: scale(0.985); }
+.diary-card .meta-row {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 8px;
+}
+.diary-card .date {
+  font-size: 11px; color: var(--ink-tertiary);
+}
+.diary-card .mood-tag {
+  font-size: 11px;
+  padding: 2px 10px;
+  border-radius: var(--r-full);
+  color: white;
+}
+.diary-card .preview {
+  font-family: var(--font-display);
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.diary-card .foot {
+  display: flex; gap: 8px;
+  margin-top: 8px;
+  font-size: 10px; color: var(--ink-tertiary);
+}
+.diary-card .foot .embedded { color: var(--ink-tertiary); }
+.diary-card .foot .embedded.ok { color: var(--mint); }
+.diary-card .foot .embedded.retry {
+  color: var(--peach);
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 2px;
+}
+.diary-card .foot .embedded.retry:hover { color: var(--peach-dark); }
+.diary-card .actions {
+  display: flex; gap: 6px; margin-left: auto;
+}
+.diary-card .actions button {
+  border: none; background: transparent;
+  color: var(--ink-tertiary); font-size: 11px; padding: 0;
+}
+.diary-card .actions button:hover { color: var(--peach); }
+
+.diary-card.expanded .preview {
+  -webkit-line-clamp: unset;
+  display: block;
+}
+
+/* ============================================================
+   消息气泡 (MessageBubble 像素复刻)
+   ============================================================ */
+.chat-page {
+  display: flex; flex-direction: column;
+  height: 100%;
+}
+.chat-head { padding: 24px 28px 14px; max-width: 720px; margin: 0 auto; width: 100%; }
+.chat-stream {
+  flex: 1; overflow-y: auto;
+  padding: 0 28px 14px;
+  max-width: 720px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.msg {
+  max-width: 80%;
+  padding: 10px 16px;
+  font-size: 14px;
+  line-height: 1.65;
+  white-space: pre-wrap; word-wrap: break-word;
+}
+.msg.msg-user {
+  background: var(--peach);
+  color: white;
+  align-self: flex-end;
+  border-radius: var(--r-lg);
+  border-top-right-radius: var(--r-sm);
+}
+.msg.msg-assistant {
+  background: rgba(155, 122, 255, 0.10);
+  color: var(--ink);
+  align-self: flex-start;
+  border-radius: var(--r-lg);
+  border-top-left-radius: var(--r-sm);
+  font-family: var(--font-display);
+}
+.msg.msg-system {
+  background: var(--surface-sunken);
+  color: var(--ink-secondary);
+  align-self: center;
+  font-size: 12px;
+  border-radius: var(--r-md);
+  max-width: 90%;
+}
+.msg.msg-error {
+  background: rgba(224, 107, 107, 0.10);
+  color: var(--peach-dark);
+  align-self: center;
+  font-size: 12px;
+  border-radius: var(--r-md);
+}
+.rag-refs {
+  align-self: flex-end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 80%;
+  margin-top: -6px;
+}
+.rag-refs .ref-chip {
+  font-size: 10px;
+  color: var(--lavender);
+  background: rgba(155, 122, 255, 0.10);
+  padding: 2px 8px;
+  border-radius: var(--r-full);
+  cursor: help;
+}
+
+.cursor::after {
+  content: "▍";
+  animation: blink 1s step-end infinite;
+  color: var(--lavender);
+  margin-left: 2px;
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+.chat-input {
+  display: flex; gap: 10px;
+  padding: 14px 28px 18px;
+  max-width: 720px; width: 100%; margin: 0 auto;
+  border-top: 1px solid var(--surface-sunken);
+}
+.chat-input textarea {
+  flex: 1;
+  resize: none;
+  padding: 10px 14px;
+  border: 1px solid var(--surface-sunken);
+  border-radius: var(--r-md);
+  background: var(--surface-raised);
+  font: inherit;
+  font-family: var(--font-body);
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.12s;
+}
+.chat-input textarea:focus { border-color: var(--lavender); }
+.chat-input button { align-self: flex-end; padding: 9px 22px; }
+
+/* ============================================================
+   灵签详情页（复用 web 风格）
+   ============================================================ */
+.soul-layout {
+  display: grid; grid-template-columns: 1fr 320px;
+  height: 100%;
+}
+.soul-card {
+  padding: 32px 36px;
+  overflow-y: auto;
+  background: linear-gradient(135deg, #FFF6E6 0%, #F0E8FF 50%, #E6F4EE 100%);
+}
+.soul-card .date {
+  font-size: 12px; color: var(--ink-tertiary);
+  margin-bottom: 14px; letter-spacing: 0.5px;
+}
+.soul-card .body {
+  font-size: 16px; line-height: 2.0;
+  font-family: var(--font-display);
+  white-space: pre-wrap;
+}
+.soul-card .quote {
+  margin: 22px 0 18px;
+  padding: 14px 18px;
+  border-left: 3px solid var(--peach);
+  font-style: italic;
+  color: var(--ink-secondary);
+  background: rgba(255, 255, 255, 0.55);
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+}
+.soul-card .themes {
+  margin-top: 18px; display: flex; flex-wrap: wrap; gap: 6px;
+}
+.soul-card .themes span {
+  padding: 3px 12px; background: rgba(255, 255, 255, 0.7);
+  border-radius: var(--r-full); font-size: 12px; color: var(--ink-secondary);
+}
+.soul-card .arc { margin-top: 16px; font-size: 13px; color: var(--ink-tertiary); }
+.soul-card .echo {
+  margin-top: 18px;
+  background: rgba(255, 255, 255, 0.55);
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  font-size: 14px;
+  color: var(--ink-secondary);
+}
+.soul-card img.portrait {
+  width: 100%; max-width: 320px;
+  border-radius: var(--r-md);
+  margin-bottom: 22px;
+  box-shadow: var(--shadow-md);
+}
+.soul-card .model-tag {
+  display: inline-block; margin-left: 10px;
+  padding: 2px 8px;
+  background: rgba(155, 122, 255, 0.12);
+  color: var(--lavender);
+  border-radius: var(--r-full);
+  font-size: 11px;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+.soul-history {
+  border-left: 1px solid var(--surface-sunken);
+  display: flex; flex-direction: column;
+  background: var(--cream);
+  overflow: hidden;
+}
+.soul-history .page-head { padding: 18px 16px 12px; }
+.soul-list {
+  list-style: none; padding: 0 12px 16px; margin: 0;
+  overflow-y: auto; flex: 1;
+}
+.soul-list li {
+  padding: 12px 14px; margin-bottom: 6px;
+  background: var(--surface-raised);
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  cursor: pointer;
+}
+.soul-list li:hover { background: var(--surface-sunken); }
+.soul-list li.active {
+  border-color: var(--lavender);
+  box-shadow: 0 0 0 3px rgba(155, 122, 255, 0.10);
+}
+.soul-list li .date-line { font-weight: 500; font-size: 13px; }
+.soul-list li .preview {
+  font-size: 12px; color: var(--ink-tertiary); margin-top: 4px;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.progress {
+  margin: 0 16px 16px;
+  padding: 12px;
+  background: var(--surface-raised);
+  border: 1px dashed var(--lavender);
+  border-radius: var(--r-md);
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  color: var(--ink-secondary);
+  max-height: 140px;
+  overflow-y: auto;
+}
+
+/* ============================================================
+   写日记弹窗
+   ============================================================ */
+dialog {
+  border: none;
+  border-radius: var(--r-xl);
+  padding: 0;
+  max-width: 580px; width: 90%;
+  background: var(--cream);
+  box-shadow: var(--shadow-lg);
+}
+dialog::backdrop { background: rgba(42, 37, 32, 0.40); backdrop-filter: blur(2px); }
+dialog form { padding: 24px 28px; }
+dialog h3 { font-size: 16px; font-weight: 600; margin-bottom: 16px; }
+
+dialog textarea {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid var(--surface-sunken);
+  border-radius: var(--r-md);
+  background: var(--surface-raised);
+  font-family: var(--font-display);
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--ink);
+  resize: vertical;
+  min-height: 200px;
+  outline: none;
+  transition: border-color 0.12s;
+}
+dialog textarea:focus { border-color: var(--lavender); }
+
+/* MoodSelector 像素复刻：4×8 网格圆角方块 */
+.mood-picker {
+  display: grid; grid-template-columns: repeat(8, 1fr);
+  gap: 8px;
+  margin-top: 14px;
+}
+.mood-picker button {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  padding: 10px 0;
+  background: var(--surface-raised);
+  border: none;
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+  font: inherit;
+  color: var(--ink);
+  transition: transform 0.15s;
+}
+.mood-picker button:active { transform: scale(0.95); }
+.mood-picker button .emoji { font-size: 22px; line-height: 1; }
+.mood-picker button > span:last-child { font-size: 10px; font-weight: 500; }
+.mood-picker button.selected {
+  transform: scale(1.05);
+  box-shadow: var(--shadow-glow);
+  color: white;
+}
+
+#diary-err { color: var(--peach-dark); font-size: 12px; margin-top: 8px; }
+
+.dialog-foot {
+  display: flex; justify-content: flex-end; gap: 8px;
+  margin-top: 18px;
+}
+
+/* ============================================================
+   scrollbar
+   ============================================================ */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.10); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(0,0,0,0.20); }

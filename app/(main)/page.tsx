@@ -17,6 +17,7 @@ import { useCachedFetch } from "@/lib/cache";
 import TrialProgressBar from "@/components/trial/TrialProgressBar";
 import TrialWelcomeModal from "@/components/trial/TrialWelcomeModal";
 import TrialLimitModal from "@/components/trial/TrialLimitModal";
+import TodaySoulNoteCard from "@/components/local/TodaySoulNoteCard";
 
 
 interface DiaryEntry {
@@ -64,6 +65,7 @@ interface DashboardData {
 
 export default function DashboardPage() {
   const [showLimitModal, setShowLimitModal] = useState(false);
+  const [userId, setUserId] = useState<string>("");
 
   const { data, loading } = useCachedFetch<DashboardData>(
     "dashboard",
@@ -92,14 +94,13 @@ export default function DashboardPage() {
   const trialStatus = data?.trialStatus ?? null;
 
   useEffect(() => {
-    if (isNativeApp()) {
-      createBrowserClient().auth.getSession().then(({ data: { session } }) => {
-        notifyAuthStateChanged(
-          session?.user?.id ?? null,
-          session?.access_token ?? null
-        );
-      });
-    }
+    createBrowserClient().auth.getSession().then(({ data: { session } }) => {
+      const uid = session?.user?.id ?? null;
+      if (uid) setUserId(uid);
+      if (isNativeApp()) {
+        notifyAuthStateChanged(uid, session?.access_token ?? null);
+      }
+    });
   }, []);
 
   const streak = checkin?.currentStreak || 0;
@@ -142,6 +143,9 @@ export default function DashboardPage() {
       </div>
 
       <div className="space-y-3">
+        {/* Local-shell only — Ryzen AI 笔记本端的"今日灵签"卡 (Tauri 内激活) */}
+        {userId && <TodaySoulNoteCard userId={userId} />}
+
         {/* Trial Progress */}
         {trialStatus?.plan === "trial" && (
           <TrialProgressBar

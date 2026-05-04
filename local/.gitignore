@@ -1,0 +1,35 @@
+# Node
+node_modules/
+*.log
+.npm/
+
+# TypeScript
+*.tsbuildinfo
+
+# Rust / Tauri
+src-tauri/target/
+src-tauri/Cargo.lock
+src-tauri/gen/
+
+# Local dev artifacts
+.env
+.env.local
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# 基准产物：scripts/benchmark-pipeline.ps1 默认写到 local/benchmarks/<时间戳>/，
+# 不入库；要做参考的快照请放 fixtures/reference-benchmark/（仅那一份入库）
+benchmarks/
+
+# Tauri 桌面壳临时
+WebView2/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+Thumbs.db
+.DS_Store

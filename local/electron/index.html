@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>灵记 LocalSoul</title>
+    <!-- LXGW WenKai (从主项目 node_modules 复用，无网络依赖) -->
+    <link rel="stylesheet" href="../../node_modules/lxgw-wenkai-webfont/lxgwwenkai-regular.css" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <!-- 左侧导航：复刻 web layout.tsx 的桌面侧边栏 -->
+      <nav class="sidebar">
+        <div class="sidebar-brand">
+          <h1>灵记</h1>
+          <p>灵魂日记</p>
+        </div>
+        <div class="sidebar-nav">
+          <button class="nav-item active" data-tab="home"  ><span class="ico">🏠</span><span>首页</span></button>
+          <button class="nav-item"        data-tab="diary" ><span class="ico">📝</span><span>日记</span></button>
+          <button class="nav-item"        data-tab="chat"  ><span class="ico">✨</span><span>小灵</span></button>
+          <button class="nav-item"        data-tab="soul"  ><span class="ico">🔮</span><span>灵签</span></button>
+        </div>
+        <div class="sidebar-foot">
+          <div class="meta-line" id="brand-sub">本地端 · Ryzen AI</div>
+        </div>
+      </nav>
+
+      <!-- 主区 -->
+      <main class="content">
+        <!-- 首页 -->
+        <section id="tab-home" class="tab-panel active">
+          <div class="page">
+            <header class="hero">
+              <h1 id="greeting">早上好 ✨</h1>
+              <p id="greeting-sub">今天想聊点什么？</p>
+            </header>
+
+            <!-- 今日灵签卡 (gradient banner，复刻 components/local/TodaySoulNoteCard) -->
+            <div class="card soulnote-banner" id="home-soulnote">
+              <div class="banner-head">
+                <div>
+                  <p class="eyebrow">本地端 · Ryzen AI</p>
+                  <h3>今日灵签</h3>
+                </div>
+                <button class="btn-primary" id="home-regen">生成 / 重跑</button>
+              </div>
+              <div id="home-soulnote-body">
+                <p class="dim">还没有今日灵签。点"生成"启动本地流水线。</p>
+              </div>
+            </div>
+
+            <!-- AI Memory banner (复刻 dashboard) -->
+            <a class="card memory-banner" data-tab="chat">
+              <div class="memory-icon">✨</div>
+              <div class="memory-text">
+                <p class="memory-title" id="memory-title">小灵会记住你写的每一篇日记</p>
+                <p class="memory-sub">点击跟它聊聊</p>
+              </div>
+              <span class="memory-cta">聊一聊 →</span>
+            </a>
+
+            <!-- 数据三栏 -->
+            <div class="stat-row">
+              <div class="stat"><span id="stat-count">0</span><span class="stat-label">篇日记</span></div>
+              <div class="stat"><span id="stat-words">0</span><span class="stat-label">字</span></div>
+              <div class="stat"><span id="stat-embedded">0</span><span class="stat-label">已记忆</span></div>
+            </div>
+
+            <!-- 快捷入口 -->
+            <div class="quick-row">
+              <button class="quick-card" id="quick-write">
+                <div class="quick-emoji">📝</div>
+                <p class="quick-title">写日记</p>
+                <p class="quick-sub">记录此刻</p>
+              </button>
+              <button class="quick-card" id="quick-soul" data-tab="soul">
+                <div class="quick-emoji">🔮</div>
+                <p class="quick-title">看灵签</p>
+                <p class="quick-sub">昨日心镜</p>
+              </button>
+            </div>
+
+            <!-- 最近日记 -->
+            <div class="card">
+              <div class="card-head">
+                <h3>最近日记</h3>
+                <button class="link" data-tab="diary">查看全部</button>
+              </div>
+              <div id="recent-diary-list" class="recent-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 日记 -->
+        <section id="tab-diary" class="tab-panel">
+          <div class="page">
+            <header class="page-head">
+              <div>
+                <h1>日记</h1>
+                <p class="dim"><span id="diary-count">0</span> 篇</p>
+              </div>
+              <button id="new-diary-btn" class="btn-primary">+ 新日记</button>
+            </header>
+            <ul id="diary-list" class="diary-list"></ul>
+          </div>
+        </section>
+
+        <!-- 聊天 -->
+        <section id="tab-chat" class="tab-panel">
+          <div class="chat-page">
+            <header class="page-head chat-head">
+              <div>
+                <h1>小灵</h1>
+                <p class="dim" id="chat-meta">连接中…</p>
+              </div>
+            </header>
+            <div id="chat-stream" class="chat-stream">
+              <div class="msg msg-system">
+                跟"灵记"说说今天遇到的事。它只活在你的笔记本里，不上云、不记账号。
+              </div>
+            </div>
+            <form id="chat-form" class="chat-input">
+              <textarea id="chat-text" rows="2" placeholder="想说什么…  (Enter 发送 · Shift+Enter 换行)"></textarea>
+              <button type="submit" id="chat-send" class="btn-primary">发送</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- 灵签 -->
+        <section id="tab-soul" class="tab-panel">
+          <div class="soul-layout">
+            <article class="soul-card" id="soul-current">
+              <p class="dim">加载中…</p>
+            </article>
+            <aside class="soul-history">
+              <header class="page-head">
+                <h2>历史灵签</h2>
+                <button id="regen-btn" class="btn-primary small">生成 / 重跑</button>
+              </header>
+              <ul id="soul-list" class="soul-list"></ul>
+              <div id="soul-progress" class="progress" hidden></div>
+            </aside>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- 写日记弹窗 -->
+    <dialog id="diary-dialog">
+      <form id="diary-form">
+        <h3 id="diary-dialog-title">新日记</h3>
+        <textarea id="diary-content" rows="10" required placeholder="今天发生了什么？此刻的感觉是？想留给明天的自己一句什么？"></textarea>
+        <div class="mood-picker" id="mood-picker">
+          <button type="button" data-mood="happy"    data-color="#FFD93D"><span class="emoji">😊</span><span>开心</span></button>
+          <button type="button" data-mood="calm"     data-color="#93C293"><span class="emoji">😌</span><span>平静</span></button>
+          <button type="button" data-mood="grateful" data-color="#FF8A8A"><span class="emoji">🥰</span><span>感恩</span></button>
+          <button type="button" data-mood="excited"  data-color="#FF6B6B"><span class="emoji">🤩</span><span>兴奋</span></button>
+          <button type="button" data-mood="anxious"  data-color="#9B7AFF"><span class="emoji">😰</span><span>焦虑</span></button>
+          <button type="button" data-mood="sad"      data-color="#7BA7BC"><span class="emoji">😢</span><span>难过</span></button>
+          <button type="button" data-mood="angry"    data-color="#FF9B50"><span class="emoji">😤</span><span>生气</span></button>
+          <button type="button" data-mood="tired"    data-color="#B5AFA7"><span class="emoji">😴</span><span>疲惫</span></button>
+        </div>
+        <div class="dialog-foot">
+          <button type="button" id="diary-cancel" class="btn-ghost">取消</button>
+          <button type="submit" class="btn-primary">保存</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="./renderer.js"></script>
+  </body>
+</html>
